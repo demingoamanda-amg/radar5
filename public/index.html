@@ -23,7 +23,7 @@
  <button class="ib" id="liveb" type="button" aria-pressed="false" title="Alerts only work while the app is open. When it is closed, nothing is watched."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg><span class="t">Alerts</span></button>
  <button class="ib" id="setb" type="button" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
 </header>
-<div class="info" role="note"><span><b>Alerts only work while the app is open.</b> When it is closed, nothing is being watched.</span><span>Data: Yahoo Finance (free, unofficial), delayed about 20 minutes on ASX; other markets may differ.</span><span>Personal use only. Not financial advice.</span></div>
+<div class="info" role="note"><span><b>Alerts only work while the app is open.</b> When it is closed, nothing is being watched.</span><span>Data: Yahoo Finance (free, unofficial), delayed about 20 minutes on ASX; other markets may differ.</span><span><b>For information and education only.</b> Not financial advice or a recommendation to buy or sell.</span></div>
 <div class="banner" id="banner"></div>
 <div class="layout">
  <aside>
@@ -45,10 +45,15 @@
    <div id="probs"></div><p class="note" id="pnote"></p></div>
   <div class="card"><h2>Key stats</h2><div class="grid2" id="kv"></div></div>
   <div class="card"><h2>Model reliability</h2><p class="why" id="fiab" style="margin-top:0"></p><div id="cal"><svg></svg></div><p class="note">Each dot compares what the volatility model predicted with what actually happened next in this stock. Closer to the diagonal is better. It recalibrates itself with every new bar.</p></div>
-  <div class="foot">How it works: levels are 20 and 60 session highs and lows plus the 50 session average. Probabilities are historical frequencies of reaching that distance within the horizon, with a volatility model as a cross-check. The signal reads the daily trend only and never says "buy": no buy rule has shown an edge out of sample yet. Personal use only; not financial advice.</div>
+  <div class="foot">How it works: levels are 20 and 60 session highs and lows plus the 50 session average. Probabilities are historical frequencies of reaching that distance within the horizon, with a volatility model as a cross-check. The signal reads the daily trend only and never says "buy": no buy rule has shown an edge out of sample yet. For information and education only; not financial advice.</div>
  </section>
 </div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
+<dialog id="ack"><form method="dialog"><h2>Before you start</h2>
+<p>Radar5 is for <b>information and education only</b>. It is not financial advice, and nothing in it is a recommendation to buy, sell or hold any security.</p>
+<p>Probabilities are estimates from past prices and can be wrong. Data comes from Yahoo Finance (free, unofficial) and is delayed about 20 minutes on ASX. Alerts only work while the app is open.</p>
+<p>Any decision you make is your own. Consider talking to a licensed adviser.</p>
+<div class="row"><button class="pbtn pri" type="button" id="ackb">I understand</button></div></form></dialog>
 <dialog id="dlg"><form method="dialog" id="setf">
  <h2>Settings</h2>
  <label for="api">Data server address (your Cloudflare Worker)</label>

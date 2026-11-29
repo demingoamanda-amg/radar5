@@ -89,7 +89,7 @@ async function fetchSym(sym) {
     D[sym] = { bars, price: bars[bars.length - 1].close, prev: bars[bars.length - 2].close, name: "", cur: "AUD", exch: "ASX (demo)", ts: Date.now(), demo: true }; return;
   }
   try {
-    const r = await fetch(`${api}/chart?symbol=${encodeURIComponent(sym)}&range=2y&interval=1d`, { cache: "no-store" });
+    const r = await fetch(`${api}/chart?symbol=${encodeURIComponent(sym)}&range=2y&interval=1d`, { cache: "default" });
     const j = await r.json().catch(() => null);
     if (!r.ok) throw new Error(j && j.error ? "Server: " + j.error : "Server error " + r.status);
     D[sym] = parseYahoo(j);
@@ -246,5 +246,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 new ResizeObserver(() => { const a = analyse(sel); if (a) drawCal(a); }).observe($("cal"));
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 if (matchMedia("(max-width:520px)").matches) $("q").placeholder = "Add symbol";
+if (!get("radar5.ack", false)) { $("ack").showModal(); }
+$("ackb").addEventListener("click", () => { put("radar5.ack", true); $("ack").close(); });
 initChart(); render(); refreshAll();
 })();

@@ -21,7 +21,24 @@ function cors(body, status = 200, maxAge = 60) {
 }
 const fail = (msg, status = 400) => cors(JSON.stringify({ error: msg }), status, 0);
 
+// Small in-memory cache: repeated requests for the same symbol within the TTL are answered
+// without calling Yahoo again (best effort; each Cloudflare instance keeps its own copy).
+const MEM = new Map();
+const MEM_MAX = 500;
 async function fetchYahoo(path, ttl) {
+  const hit = MEM.get(path);
+  if (hit && Date.now() - hit.t < ttl * 1000) return cors(hit.body, 200, Math.max(30, ttl - Math.floor((Date.now() - hit.t) / 1000)));
+  const res = await fetchYahooRaw(path, ttl);
+  if (res.status === 200) {
+    const body = await res.clone().text();
+    if (MEM.size >= MEM_MAX) MEM.delete(MEM.keys().next().value);
+    MEM.set(path, { t: Date.now(), body });
+  } else if (hit) {
+    return cors(hit.body, 200, 60); // Yahoo failed: serve the last good copy
+  }
+  return res;
+}
+async function fetchYahooRaw(path, ttl) {
   const hosts = ["https://query1.finance.yahoo.com", "https://query2.finance.yahoo.com"];
   let last;
   for (const h of hosts) {
