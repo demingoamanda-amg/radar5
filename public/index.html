@@ -20,15 +20,16 @@
   <div class="res" id="res" role="listbox"></div></div>
  <div class="sp"></div>
  <div class="stat"><span class="dot" id="dot"></span><span class="lbl" id="stx">Starting…</span></div>
- <button class="ib" id="liveb" type="button" aria-pressed="false" title="Live alerts while the app is open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg><span class="t">Alerts</span></button>
+ <button class="ib" id="liveb" type="button" aria-pressed="false" title="Alerts only work while the app is open. When it is closed, nothing is watched."><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg><span class="t">Alerts</span></button>
  <button class="ib" id="setb" type="button" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
 </header>
+<div class="info" role="note"><span><b>Alerts only work while the app is open.</b> When it is closed, nothing is being watched.</span><span>Data: Yahoo Finance (free, unofficial), delayed about 20 minutes on ASX; other markets may differ.</span><span>Personal use only. Not financial advice.</span></div>
 <div class="banner" id="banner"></div>
 <div class="layout">
  <aside>
   <div class="ph"><span>Watchlist</span><span id="wlc">0 / 5</span></div>
   <ul class="wl" id="wl" role="listbox" aria-label="Watchlist"></ul>
-  <div class="foot">Prices may be delayed (about 20 min on ASX). Data: Yahoo Finance, unofficial. Not financial advice.<br><a href="https://www.tradingview.com/" target="_blank" rel="noopener">Charts: TradingView Lightweight Charts™</a> (Apache 2.0).</div>
+  <div class="foot">Data: Yahoo Finance, free and unofficial; delayed about 20 minutes on ASX (other markets may differ). Alerts only work while the app is open: when it is closed, nothing is watched. Not financial advice.<br><a href="https://www.tradingview.com/" target="_blank" rel="noopener">Charts: TradingView Lightweight Charts™</a> (Apache 2.0).</div>
  </aside>
  <main class="center">
   <div class="ch-head"><h1 id="hsym">—</h1><span class="nm" id="hname"></span><span class="px" id="hpx"></span><span id="hch"></span><span class="mut" id="hmkt"></span>

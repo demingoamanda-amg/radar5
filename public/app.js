@@ -202,7 +202,7 @@ function checkAlerts() {
 }
 function setLive(v) {
   live = v; $("liveb").setAttribute("aria-pressed", v); clearInterval(timer);
-  if (v) { timer = setInterval(() => { if (document.visibilityState === "visible") refreshAll(); }, 5 * 60e3); notify(mode === "live" ? "Live alerts on: checking prices every 5 minutes while the app is open." : "Alerts need live data: connect your data server in Settings."); }
+  if (v) { timer = setInterval(() => { if (document.visibilityState === "visible") refreshAll(); }, 5 * 60e3); notify(mode === "live" ? "Alerts on: checking prices every 5 minutes while the app is open. If you close the app, nothing is watched." : "Alerts need live data: connect your data server in Settings."); }
 }
 
 /* ---------- events ---------- */
