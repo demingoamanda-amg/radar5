@@ -11,7 +11,8 @@ const fx = (x, d) => (Number.isFinite(x) ? x.toLocaleString("en-US", { minimumFr
 const pc = (x, d = 0) => (Number.isFinite(x) ? (x * 100).toFixed(d) + "%" : "—");
 const sgn = (x, d = 2) => (Number.isFinite(x) ? (x >= 0 ? "+" : "") + (x * 100).toFixed(d) + "%" : "—");
 
-let api = (get(LS.api, null) ?? window.RADAR5_API ?? "").replace(/\/+$/, "");
+const defApi = () => (window.RADAR5_API === "same-origin" ? location.origin + "/api" : (window.RADAR5_API || ""));
+let api = (get(LS.api, null) || defApi()).replace(/\/+$/, "");
 let list = get(LS.list, PRESET); if (!Array.isArray(list) || !list.length) list = PRESET.slice();
 let sel = get(LS.sel, list[0]); if (!list.includes(sel)) sel = list[0];
 let N = 5, TF = 126, live = false, timer = null, demo = null, mode = "init";
@@ -230,7 +231,7 @@ $("q").addEventListener("input", () => {
 $("q").addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); const f = $("res").querySelector("[data-add]"); addSym(f ? f.dataset.add : $("q").value); } if (e.key === "Escape") $("res").innerHTML = ""; });
 $("res").addEventListener("click", e => { const b = e.target.closest("[data-add]"); if (b) addSym(b.dataset.add); });
 document.addEventListener("click", e => { if (!e.target.closest(".search")) $("res").innerHTML = ""; const o = e.target.closest("[data-open=set]"); if (o) openSet(); });
-function openSet() { $("api").value = api; $("apimsg").textContent = api ? "Connected server." : "Leave empty to use demo data."; $("dlg").showModal(); }
+function openSet() { $("api").value = api; $("apimsg").textContent = api ? "Connected server." : "Leave empty to use the built-in data server."; $("dlg").showModal(); }
 $("setb").addEventListener("click", openSet);
 $("testb").addEventListener("click", async () => {
   const u = $("api").value.trim().replace(/\/+$/, ""); if (!u) { $("apimsg").textContent = "Enter the address first."; return; }
