@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Radar5 · Watchlist intelligence</title>
+<meta name="theme-color" content="#151920">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Radar5">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head><body>
+<header class="top">
+ <div class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="13" fill="none" stroke="#4c8dff" stroke-width="2.5"/><circle cx="16" cy="16" r="7" fill="none" stroke="#4c8dff" stroke-opacity=".55" stroke-width="2"/><path d="M16 16 L26 9" stroke="#2ebd85" stroke-width="2.5" stroke-linecap="round"/><circle cx="16" cy="16" r="2.4" fill="#d8dde6"/></svg><span>Radar5</span></div>
+ <div class="search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
+  <input id="q" type="search" placeholder="Add a symbol (e.g. BOE.AX, AAPL, SAN.MC)" autocomplete="off" spellcheck="false" aria-label="Search symbols">
+  <div class="res" id="res" role="listbox"></div></div>
+ <div class="sp"></div>
+ <div class="stat"><span class="dot" id="dot"></span><span class="lbl" id="stx">Starting…</span></div>
+ <button class="ib" id="liveb" type="button" aria-pressed="false" title="Live alerts while the app is open"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1112 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 004 0"/></svg><span class="t">Alerts</span></button>
+ <button class="ib" id="setb" type="button" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 01-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 010-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 014 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 010 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
+</header>
+<div class="banner" id="banner"></div>
+<div class="layout">
+ <aside>
+  <div class="ph"><span>Watchlist</span><span id="wlc">0 / 5</span></div>
+  <ul class="wl" id="wl" role="listbox" aria-label="Watchlist"></ul>
+  <div class="foot">Prices may be delayed (about 20 min on ASX). Data: Yahoo Finance, unofficial. Not financial advice.<br><a href="https://www.tradingview.com/" target="_blank" rel="noopener">Charts: TradingView Lightweight Charts™</a> (Apache 2.0).</div>
+ </aside>
+ <main class="center">
+  <div class="ch-head"><h1 id="hsym">—</h1><span class="nm" id="hname"></span><span class="px" id="hpx"></span><span id="hch"></span><span class="mut" id="hmkt"></span>
+   <div class="tools" id="tfs"><button class="tf" data-tf="63" aria-pressed="false">3M</button><button class="tf" data-tf="126" aria-pressed="true">6M</button><button class="tf" data-tf="252" aria-pressed="false">1Y</button><button class="tf" data-tf="9999" aria-pressed="false">2Y</button></div></div>
+  <div class="legend"><span><i style="background:#f1cf73"></i>SMA 20</span><span><i style="background:#b28cff"></i>SMA 50</span><span><i style="background:var(--up)"></i>Levels above</span><span><i style="background:var(--down)"></i>Levels below</span></div>
+  <div id="chart"></div>
+  <div class="brief"><table><thead><tr><th>Today's brief</th><th>Last</th><th>Chg</th><th>Trend</th><th>Resistance</th><th>Hit 5D</th><th>Support</th><th>Hit 5D</th><th>Expected range today</th></tr></thead><tbody id="brief"></tbody></table></div>
+ </main>
+ <section class="right">
+  <div class="card"><h2>Signal</h2><div class="sigbig"><span class="b" id="sigdot"></span><span id="sigtxt">—</span></div><p class="why" id="why"></p></div>
+  <div class="card"><h2>Probability of touching each level</h2>
+   <div class="hz" id="hz"><button type="button" data-n="1" aria-pressed="false">Today</button><button type="button" data-n="5" aria-pressed="true">5 sessions</button><button type="button" data-n="10" aria-pressed="false">10 sessions</button></div>
+   <div id="probs"></div><p class="note" id="pnote"></p></div>
+  <div class="card"><h2>Key stats</h2><div class="grid2" id="kv"></div></div>
+  <div class="card"><h2>Model reliability</h2><p class="why" id="fiab" style="margin-top:0"></p><div id="cal"><svg></svg></div><p class="note">Each dot compares what the volatility model predicted with what actually happened next in this stock. Closer to the diagonal is better. It recalibrates itself with every new bar.</p></div>
+  <div class="foot">How it works: levels are 20 and 60 session highs and lows plus the 50 session average. Probabilities are historical frequencies of reaching that distance within the horizon, with a volatility model as a cross-check. The signal reads the daily trend only and never says "buy": no buy rule has shown an edge out of sample yet. Personal use only; not financial advice.</div>
+ </section>
+</div>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<dialog id="dlg"><form method="dialog" id="setf">
+ <h2>Settings</h2>
+ <label for="api">Data server address (your Cloudflare Worker)</label>
+ <input type="url" id="api" placeholder="https://radar5-data.yourname.workers.dev" inputmode="url" autocomplete="off">
+ <p class="note" id="apimsg">Leave empty to use demo data.</p>
+ <label>Notifications</label>
+ <button class="pbtn" type="button" id="notb">Enable notifications</button>
+ <p class="note">On iPhone, notifications only work once the app is added to the Home Screen.</p>
+ <div class="row"><button class="pbtn" type="button" id="resetb">Reset watchlist</button><button class="pbtn" type="button" id="testb">Test connection</button><button class="pbtn pri" type="submit" value="save">Save</button></div>
+</form></dialog>
+<script src="config.js"></script>
+<script src="vendor/lightweight-charts.standalone.production.js"></script>
+<script src="app.js"></script>
+</body></html>
