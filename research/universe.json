@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "chosen": "2026-11-29",
+  "rule": "ASX stocks priced 0.20-2.00 AUD with more than ~3M AUD average daily value traded (30 days) on 27 Nov 2026, spread across sectors. Fixed for the whole study: do not add or drop symbols when prices move, or results become biased.",
+  "symbols": [
+    "OBM.AX", "BGL.AX", "SBM.AX", "RSG.AX", "ALK.AX", "BTR.AX", "FFM.AX",
+    "LTR.AX", "CXO.AX", "NIC.AX", "VUL.AX", "MI6.AX", "EQR.AX", "CIA.AX", "A4N.AX", "IPX.AX",
+    "BOE.AX", "DYL.AX",
+    "BPT.AX", "KAR.AX",
+    "DRO.AX", "ELS.AX", "APX.AX", "TUA.AX",
+    "MSB.AX", "CU6.AX", "PYC.AX",
+    "JDO.AX", "TAH.AX", "NEC.AX", "BAP.AX", "LLC.AX"
+  ]
+}
