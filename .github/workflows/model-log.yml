@@ -1,0 +1,42 @@
+# Daily forward log of the app's predictions for the fixed research universe (research/universe.json).
+# Runs after the ASX close and stores results on the "model-log" branch, so main (and the Cloudflare deploy) is untouched.
+# Two schedules cover Sydney summer and winter time; the script skips days already logged, so running twice is harmless.
+name: Model log (daily)
+on:
+  schedule:
+    - cron: "45 6 * * 1-5"
+    - cron: "45 7 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: model-log-branch
+  cancel-in-progress: false
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check out the model-log branch
+        run: |
+          if git ls-remote --exit-code --heads origin model-log >/dev/null; then
+            git clone --depth 1 --branch model-log "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" store
+          else
+            mkdir store && cd store && git init -b model-log && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+            printf '# Radar5 model log\n\nWritten by GitHub Actions. log/ = daily forward log, backtest/ = walk-forward backtest.\n' > README.md
+          fi
+      - name: Log today and resolve past predictions
+        run: node research/daily.mjs store/log
+      - name: Save
+        run: |
+          cd store
+          git config user.name "radar5-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "Daily log $(date -u +%F) [skip ci]"
+          git push origin model-log

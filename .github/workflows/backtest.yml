@@ -1,0 +1,47 @@
+# Walk-forward backtest of the app's probabilities on 5 years of Yahoo daily data.
+# Runs when the research code changes, on the 1st of each month, or by hand. Results go to the "model-log" branch (backtest/).
+name: Model backtest
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 8 1 * *"
+  push:
+    paths:
+      - "research/backtest.mjs"
+      - "research/lib.mjs"
+      - "research/universe.json"
+permissions:
+  contents: write
+concurrency:
+  group: model-log-branch
+  cancel-in-progress: false
+jobs:
+  backtest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check out the model-log branch
+        run: |
+          if git ls-remote --exit-code --heads origin model-log >/dev/null; then
+            git clone --depth 1 --branch model-log "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" store
+          else
+            mkdir store && cd store && git init -b model-log && git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}"
+            printf '# Radar5 model log\n\nWritten by GitHub Actions. log/ = daily forward log, backtest/ = walk-forward backtest.\n' > README.md
+          fi
+      - name: Run backtest
+        env:
+          REFRESH: "1"
+        run: node research/backtest.mjs store/backtest store/backtest/bars
+      - name: Save
+        run: |
+          cd store
+          git config user.name "radar5-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "Backtest $(date -u +%F) from ${GITHUB_SHA::7} [skip ci]"
+          git push origin model-log
