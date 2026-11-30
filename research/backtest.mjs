@@ -72,11 +72,21 @@ function fitLogit(train, ridge = 1) { // Newton/IRLS with a small ridge penalty
 const predLogit = (w, r) => { const x = feats(r); let z = 0; for (let j = 0; j < x.length; j++) z += w[j] * x[j]; return 1 / (1 + Math.exp(-z)); };
 function fitBlend(train) { let best = [Infinity, 1]; for (let k = 0; k <= 20; k++) { const w = k / 20; let s = 0; for (const r of train) s += brier(w * r.e + (1 - w) * r.m, r.y); if (s < best[0]) best = [s, w]; } return best[1]; }
 
+// Pooled: how often levels at a given distance (in volatility units) were touched across ALL stocks in the
+// training years, by direction and trend. This is the "learn from the 32 stocks together" candidate.
+const ZB = [0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 1.75, 2, 2.5, 3, 4, Infinity];
+const cell = r => `${r.up}|${r.reg}|${ZB.findIndex((z, i) => r.z >= z && r.z < ZB[i + 1])}`;
+function fitPooled(train) { const t = {}; for (const r of train) { const c = (t[cell(r)] ||= [0, 0]); c[0] += r.y; c[1]++; } const all = train.reduce((s, r) => s + r.y, 0) / train.length; return { t, all }; }
+const predPooled = (f, r) => { const c = f.t[cell(r)]; return c ? (c[0] + 20 * f.all) / (c[1] + 20) : f.all; };
+function fitPoolBlend(train) { const f = fitPooled(train); let best = [Infinity, 1]; for (let k = 0; k <= 20; k++) { const w = k / 20; let s = 0; for (const r of train) s += brier(w * r.e + (1 - w) * predPooled(f, r), r.y); if (s < best[0]) best = [s, w]; } return { f, w: best[1] }; }
+
 const METHODS = {
   app: { label: "App today (historical frequency)", fit: () => null, pred: (_, r) => r.e },
   model: { label: "Volatility model only", fit: () => null, pred: (_, r) => r.m },
   blend: { label: "Blend of both (weight fitted on past)", fit: fitBlend, pred: (w, r) => w * r.e + (1 - w) * r.m },
   logit: { label: "Recalibrated (logistic on both + trend)", fit: fitLogit, pred: predLogit },
+  pooled: { label: "Pooled across all stocks (distance in vol units, direction, trend)", fit: fitPooled, pred: predPooled },
+  poolblend: { label: "Blend of own history and pooled (weight fitted on past)", fit: fitPoolBlend, pred: (g, r) => g.w * r.e + (1 - g.w) * predPooled(g.f, r) },
 };
 
 // ---------- 4. walk-forward by calendar year ----------
@@ -124,7 +134,10 @@ for (const n of HORIZONS) {
   const best = Object.entries(H.methods).filter(([, v]) => v.adopt).sort((a, b) => a[1].brier - b[1].brier)[0];
   if (!best) continue;
   const all = rows.filter(r => r.n === n), w = METHODS[best[0]].fit(all);
-  candidate.horizons[n] = best[0] === "logit" ? { method: "logit", features: FEATS, weights: w } : { method: best[0], weight_historical: w };
+  candidate.horizons[n] = best[0] === "logit" ? { method: "logit", features: FEATS, weights: w }
+    : best[0] === "pooled" ? { method: "pooled", zBins: ZB.slice(0, -1), table: w.t, overall: w.all, prior: 20 }
+    : best[0] === "poolblend" ? { method: "poolblend", weight_historical: w.w, zBins: ZB.slice(0, -1), table: w.f.t, overall: w.f.all, prior: 20 }
+    : { method: best[0], weight_historical: w };
 }
 
 // ---------- 6. report ----------
