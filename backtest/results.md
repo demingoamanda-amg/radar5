@@ -1,6 +1,6 @@
 # Walk-forward backtest
 
-Generated 2026-11-30 23:59 UTC. 32 stocks, 383,645 past predictions rebuilt (stock x day x level x horizon). Test years: 2023, 2024, 2025, 2026; each one is scored with candidates fitted only on earlier years.
+Generated 2026-12-01 00:13 UTC. 32 stocks, 383,645 past predictions rebuilt (stock x day x level x horizon). Test years: 2023, 2024, 2025, 2026; each one is scored with candidates fitted only on earlier years.
 
 Brier score: lower is better. "vs app" is the change in Brier against what the app shows today, with a 95% interval bootstrapped over stocks. A candidate is adopted only if it beats the app in every test year, the whole interval is below zero and it cuts the Brier score by at least 1%.
 
@@ -9,7 +9,7 @@ Brier score: lower is better. "vs app" is the change in Brier against what the a
 | Method | Cases | Avg predicted | Happened | Brier | Brier 2023 | Brier 2024 | Brier 2025 | Brier 2026 | vs app (95% CI) | Adopt |
 |---|---|---|---|---|---|---|---|---|---|---|
 | App today (historical frequency) | 125,567 | 8.4% | 8.4% | 0.0502 | 0.0526 | 0.0489 | 0.0497 | 0.0495 | — | — |
-| Volatility model only | 125,567 | 9.7% | 8.4% | 0.0527 | 0.0555 | 0.0509 | 0.0525 | 0.0518 | 0.0025 (0.0018 to 0.0033) | no |
+| Volatility model only | 125,567 | 9.7% | 8.4% | 0.0527 | 0.0555 | 0.0509 | 0.0525 | 0.0518 | 0.0025 (0.0017 to 0.0033) | no |
 | Blend of both (weight fitted on past) | 125,567 | 8.7% | 8.4% | 0.0499 | 0.0524 | 0.0486 | 0.0494 | 0.0491 | -0.0003 (-0.0004 to -0.0002) | no |
 | Recalibrated (logistic on both + trend) | 125,567 | 7.9% | 8.4% | 0.0500 | 0.0524 | 0.0488 | 0.0494 | 0.0493 | -0.0002 (-0.0004 to 0.0000) | no |
 | Pooled across all stocks (distance in vol units, direction, trend) | 125,567 | 7.5% | 8.4% | 0.0534 | 0.0611 | 0.0508 | 0.0506 | 0.0509 | 0.0032 (0.0026 to 0.0038) | no |
@@ -21,7 +21,7 @@ Calibration of the app today:
 |---|---|---|---|
 | 0-10% | 98,716 | 1.2% | 1.2% |
 | 10-20% | 7,985 | 14.4% | 14.5% |
-| 20-30% | 4,983 | 24.8% | 25.3% |
+| 20-30% | 4,983 | 24.8% | 25.4% |
 | 30-40% | 3,983 | 34.8% | 34.6% |
 | 40-50% | 3,370 | 44.8% | 45.6% |
 | 50-60% | 2,914 | 54.8% | 52.7% |
