@@ -7,6 +7,12 @@ on:
     - cron: "45 6 * * 1-5"
     - cron: "45 7 * * 1-5"
   workflow_dispatch:
+  # Also run once whenever the logger itself changes on main, so a fix takes effect the same day.
+  push:
+    branches: [main]
+    paths:
+      - "research/daily.mjs"
+      - ".github/workflows/model-log.yml"
 permissions:
   contents: write
 concurrency:
