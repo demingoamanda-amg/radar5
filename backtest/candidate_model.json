@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-01T00:13:55.646Z",
+ "generated": "2026-12-01T10:29:08.298Z",
  "note": "Fitted on all backtest years. Only horizons where a candidate beat the app in every test year and with 95% confidence.",
  "horizons": {}
 }
