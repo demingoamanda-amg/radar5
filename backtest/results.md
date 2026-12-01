@@ -1,6 +1,6 @@
 # Walk-forward backtest
 
-Generated 2026-12-01 21:56 UTC. 32 stocks, 383,645 past predictions rebuilt (stock x day x level x horizon). Test years: 2023, 2024, 2025, 2026; each one is scored with candidates fitted only on earlier years.
+Generated 2026-12-01 21:58 UTC. 32 stocks, 383,645 past predictions rebuilt (stock x day x level x horizon). Test years: 2023, 2024, 2025, 2026; each one is scored with candidates fitted only on earlier years.
 
 Brier score: lower is better. "vs app" is the change in Brier against what the app shows today, with a 95% interval bootstrapped over stocks. A candidate is adopted only if it beats the app in every test year, the whole interval is below zero and it cuts the Brier score by at least 1%.
 

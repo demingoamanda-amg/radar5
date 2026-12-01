@@ -1,6 +1,6 @@
 # Projected high/low backtest (range-2026-12)
 
-Generated 2026-12-01 21:56 UTC. 32 stocks, test years 2023, 2024, 2025, 2026 (fitted methods use only earlier years).
+Generated 2026-12-01 21:58 UTC. 32 stocks, test years 2023, 2024, 2025, 2026 (fitted methods use only earlier years).
 
 Projected high = the level with a 50% chance of being reached; the 10%-90% band should contain the real high (or low) 80% of the time. **Coverage** = how often the real value ended at or below each quantile (ideal: 10% / 50% / 90%). **Pinball** = quantile loss in log-% points (lower is better, the main score). **Miss** = average gap between the real high/low and the projected one.
 
