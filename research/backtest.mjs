@@ -99,7 +99,7 @@ for (const n of HORIZONS) for (const Y of testYears) {
   if (train.length < 2000 || !test.length) continue;
   for (const [k, M] of Object.entries(METHODS)) {
     const w = M.fit(train); fits[`${k}|${n}|${Y}`] = w;
-    for (const r of test) scored.push({ k, n, Y, sym: r.sym, y: r.y, p: M.pred(w, r) });
+    for (const r of test) scored.push({ k, n, Y, sym: r.sym, y: r.y, p: M.pred(w, r), reg: r.reg, up: r.up });
   }
 }
 
@@ -154,6 +154,13 @@ for (const n of HORIZONS) {
     md += `| ${v.label} | ${v.n.toLocaleString("en-US")} | ${pct(v.avgPred)} | ${pct(v.happened)} | ${f4(v.brier)} | ${testYears.map(Y => (v.byYear[Y] ? f4(v.byYear[Y].brier) : "—")).join(" | ")} | ${v === H.methods.app ? "—" : `${f4(v.diffVsApp)} (${f4(v.ci95[0])} to ${f4(v.ci95[1])})`} | ${v === H.methods.app ? "—" : v.adopt ? "**yes**" : "no"} |\n`;
   md += `\nCalibration of the app today:\n\n| Shown | Cases | Avg shown | Happened |\n|---|---|---|---|\n`;
   for (const b of H.methods.app.calibration) md += `| ${b.range} | ${b.n.toLocaleString("en-US")} | ${pct(b.predicted)} | ${pct(b.happened)} |\n`;
+  md += `\nApp by daily trend and level direction (trend = price and 20-session average vs 50-session average, as in the app):\n\n| Trend | Level | Cases | Avg shown | Happened | Gap | Brier |\n|---|---|---|---|---|---|---|\n`;
+  const appRows = scored.filter(r => r.k === "app" && r.n === n);
+  for (const reg of ["up", "flat", "down"]) for (const up of [1, 0]) {
+    const d = appRows.filter(r => r.reg === reg && r.up === up); if (!d.length) continue;
+    const ap = agg(d, r => r.p), hy = agg(d, r => r.y);
+    md += `| ${reg} | ${up ? "above" : "below"} | ${d.length.toLocaleString("en-US")} | ${pct(ap)} | ${pct(hy)} | ${((hy - ap) * 100).toFixed(1)} pts | ${f4(agg(d, r => brier(r.p, r.y)))} |\n`;
+  }
   md += "\n";
 }
 md += "## Caveats\n\n- The universe was chosen in Nov 2026 from stocks that are liquid and under 2 AUD today (selection bias: stocks that went to zero or were delisted are missing).\n- Levels, outcomes and returns use Yahoo daily bars; intraday order of high and low is unknown.\n- Predictions on the same day across stocks are correlated, so the real amount of independent evidence is smaller than the case counts suggest.\n";
