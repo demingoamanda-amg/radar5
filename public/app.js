@@ -33,6 +33,16 @@ function emp(c, h, l, S, L, n) {
   }
   return [k / m, m];
 }
+// Projected high/low: quantiles of the highest high (lowest low) of the next n sessions, as a ratio to the close,
+// over every n-session window in the loaded history (same windows as emp). q50 = 50% chance of being reached.
+// Validated in research/range.mjs (RANGE_VERSION range-2026-12, method "Own history").
+const quant = (a, q) => { const x = q * (a.length - 1), i = Math.floor(x), f = x - i; return i + 1 < a.length ? a[i] * (1 - f) + a[i + 1] * f : a[i]; };
+function projRange(c, h, l, P, n) {
+  const m = c.length - n; if (m < 20) return null; const hs = [], ls = [];
+  for (let i = 0; i < m; i++) { let x = -Infinity, y = Infinity; for (let j = i + 1; j <= i + n; j++) { x = Math.max(x, h[j]); y = Math.min(y, l[j]); } hs.push(x / c[i]); ls.push(y / c[i]); }
+  hs.sort((a, b) => a - b); ls.sort((a, b) => a - b);
+  return { n: m, hi: [0.1, 0.5, 0.9].map(q => P * quant(hs, q)), lo: [0.1, 0.5, 0.9].map(q => P * quant(ls, q)) };
+}
 const cache = new Map();
 function analyse(sym) {
   const d = D[sym]; if (!d || !d.bars || d.bars.length < 70) return null;
@@ -57,7 +67,8 @@ function analyse(sym) {
   }
   const cal = acc.filter(a => a.n).map(a => ({ p: a.p / a.n, o: a.o / a.n, n: a.n }));
   const mae = cal.length ? mean(cal.map(a => Math.abs(a.p - a.o))) : NaN;
-  const res = { P, s, atr, s20, s50, reg, levels, cal, mae, ret20: c[c.length - 1] / c[c.length - 21] - 1, n: c.length, sma20: [], sma50: [] };
+  const rng = {}; for (const n of [1, 5, 10]) rng[n] = projRange(c, h, l, P, n);
+  const res = { P, s, atr, s20, s50, reg, levels, rng, cal, mae, ret20: c[c.length - 1] / c[c.length - 21] - 1, n: c.length, sma20: [], sma50: [] };
   cache.set(key, res); return res;
 }
 const SIG = { down: ["s-down", "#f0525f", "Don't buy"], flat: ["s-flat", "#e9b949", "Wait"], up: ["s-up", "#2ebd85", "Watch for entry"] };
@@ -137,7 +148,7 @@ function renderBrief() {
 function renderSide() {
   const d = D[sel] || {}, a = analyse(sel);
   $("hsym").textContent = sel || "—"; $("hname").textContent = d.name || "";
-  if (!a) { $("hpx").textContent = ""; $("hch").textContent = ""; $("hmkt").textContent = d.err || ""; $("sigtxt").textContent = "—"; $("why").textContent = d.err || "Loading…"; ["probs", "kv"].forEach(i => $(i).innerHTML = ""); $("pnote").textContent = ""; $("fiab").textContent = ""; $("cal").querySelector("svg").innerHTML = ""; return; }
+  if (!a) { $("hpx").textContent = ""; $("hch").textContent = ""; $("hmkt").textContent = d.err || ""; $("sigtxt").textContent = "—"; $("why").textContent = d.err || "Loading…"; ["probs", "kv", "rng"].forEach(i => $(i).innerHTML = ""); $("pnote").textContent = ""; $("rnote").textContent = ""; $("fiab").textContent = ""; $("cal").querySelector("svg").innerHTML = ""; return; }
   const k = dp(a.P), ch = d.price / d.prev - 1;
   $("hpx").textContent = fx(a.P, k) + (d.cur ? " " + d.cur : ""); $("hch").textContent = sgn(ch); $("hch").className = ch >= 0 ? "up" : "down";
   $("hmkt").textContent = [d.demo ? "Demo data" : market(d), d.exch].filter(Boolean).join(" · ");
@@ -148,11 +159,20 @@ function renderSide() {
   }).join("") || '<p class="note">No nearby levels.</p>';
   const n = a.levels[0] ? a.levels[0]["n" + N] : 0;
   $("pnote").textContent = `Historical frequency over ${n} windows of ${N === 1 ? "1 session" : N + " sessions"} (${a.n} sessions of data).`;
+  renderRange(a, k);
   $("kv").innerHTML = [["Expected range today", `${fx(a.P * Math.exp(-a.s), k)} – ${fx(a.P * Math.exp(a.s), k)}`], ["Expected range 5D", `${fx(a.P * Math.exp(-a.s * Math.sqrt(5)), k)} – ${fx(a.P * Math.exp(a.s * Math.sqrt(5)), k)}`], ["Daily volatility", pc(a.s, 1)], ["ATR 14", fx(a.atr, k)], ["20-session change", sgn(a.ret20, 1)], ["SMA 20 / 50", `${fx(a.s20, k)} / ${fx(a.s50, k)}`]]
     .map(x => `<div class="kv"><span>${x[0]}</span><b>${esc(x[1])}</b></div>`).join("");
   const q = a.mae < 0.05 ? "Good" : a.mae < 0.1 ? "Fair" : "Poor";
   $("fiab").textContent = `${q}: on average the model is ${Math.round(a.mae * 100)} points away from what actually happened in this stock.${a.mae >= 0.1 ? " Trust the historical frequency more than the model." : ""}`;
   drawCal(a);
+}
+function renderRange(a, k) {
+  const r = a.rng && a.rng[N], hz = N === 1 ? "today" : `in ${N} sessions`;
+  $("rtitle").textContent = `Projected high and low ${hz}`;
+  if (!r) { $("rng").innerHTML = '<p class="note">Not enough history.</p>'; $("rnote").textContent = ""; return; }
+  const row = (name, v, up) => `<div class="pr"><div class="l">${name}<small>80% range ${fx(Math.min(v[0], v[2]), k)} – ${fx(Math.max(v[0], v[2]), k)}</small></div><div class="v ${up ? "up" : "down"}">${fx(v[1], k)}<small>${sgn(v[1] / a.P - 1, 1)}</small></div></div>`;
+  $("rng").innerHTML = row("Projected high", r.hi, true) + row("Projected low", r.lo, false);
+  $("rnote").textContent = `The projected high is reached in half of past ${N === 1 ? "sessions" : N + "-session windows"} (${r.n} windows); the real high stayed inside the 80% range about 8 times in 10 in the backtest. Extra information: it does not change the probabilities above.`;
 }
 function drawCal(a) {
   const s = $("cal").querySelector("svg"), W = s.clientWidth, H = s.clientHeight; if (!W || !a) return;
@@ -164,7 +184,7 @@ function drawCal(a) {
 }
 
 /* ---------- chart ---------- */
-let chart = null, candle = null, vol = null, l20 = null, l50 = null, plines = [];
+let chart = null, candle = null, vol = null, l20 = null, l50 = null, plines = [], rlines = [];
 function initChart() {
   const LW = window.LightweightCharts; if (!LW) { $("chart").innerHTML = '<p class="empty">Chart library failed to load.</p>'; return; }
   chart = LW.createChart($("chart"), { autoSize: true, layout: { background: { type: "solid", color: "#0e1014" }, textColor: "#8a93a3", fontFamily: "Inter, system-ui, sans-serif", fontSize: 11 },
@@ -186,8 +206,15 @@ function drawChart() {
   const sma = n => bars.map((b, i) => i < n - 1 ? null : { time: b.time, value: mean(bars.slice(i - n + 1, i + 1).map(x => x.close)) }).filter(Boolean);
   l20.setData(sma(20)); l50.setData(sma(50));
   a.levels.forEach(x => plines.push(candle.createPriceLine({ price: x.L, color: x.up ? "#2ebd85" : "#f0525f", lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: x.name.replace("-session", "") })));
+  drawRange(a);
   const from = Math.max(0, bars.length - Math.min(TF, bars.length));
   chart.timeScale().setVisibleLogicalRange({ from, to: bars.length + 3 });
+}
+function drawRange(a) {
+  if (!candle) return; rlines.forEach(p => candle.removePriceLine(p)); rlines = [];
+  const r = a && a.rng && a.rng[N]; if (!r) return; const t = N === 1 ? "1D" : N + "D";
+  rlines.push(candle.createPriceLine({ price: r.hi[1], color: "#2ebd85", lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: "proj. high " + t }));
+  rlines.push(candle.createPriceLine({ price: r.lo[1], color: "#f0525f", lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: "proj. low " + t }));
 }
 function render() { renderList(); renderBrief(); renderSide(); drawChart(); }
 
@@ -210,7 +237,7 @@ function select(s) { sel = s; put(LS.sel, s); render(); }
 $("wl").addEventListener("click", e => { const rm = e.target.closest("[data-rm]"); if (rm) { e.stopPropagation(); list = list.filter(x => x !== rm.dataset.rm); put(LS.list, list); if (sel === rm.dataset.rm) sel = list[0] || ""; render(); return; } const li = e.target.closest("li[data-s]"); if (li) select(li.dataset.s); });
 $("wl").addEventListener("keydown", e => { const li = e.target.closest("li[data-s]"); if (li && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); select(li.dataset.s); } });
 $("brief").addEventListener("click", e => { const tr = e.target.closest("tr[data-s]"); if (tr) select(tr.dataset.s); });
-$("hz").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; N = +b.dataset.n; $("hz").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderSide(); });
+$("hz").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; N = +b.dataset.n; $("hz").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); renderSide(); drawRange(analyse(sel)); });
 $("tfs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; TF = +b.dataset.tf; $("tfs").querySelectorAll("button").forEach(x => x.setAttribute("aria-pressed", x === b)); drawChart(); });
 $("liveb").addEventListener("click", () => setLive(!live));
 async function addSym(s) {
