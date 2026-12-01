@@ -43,6 +43,7 @@
   <div class="card"><h2>Probability of touching each level</h2>
    <div class="hz" id="hz"><button type="button" data-n="1" aria-pressed="false">Today</button><button type="button" data-n="5" aria-pressed="true">5 sessions</button><button type="button" data-n="10" aria-pressed="false">10 sessions</button></div>
    <div id="probs"></div><p class="note" id="pnote"></p></div>
+  <div class="card"><h2 id="rtitle">Projected high and low</h2><div id="rng"></div><p class="note" id="rnote"></p></div>
   <div class="card"><h2>Key stats</h2><div class="grid2" id="kv"></div></div>
   <div class="card"><h2>Model reliability</h2><p class="why" id="fiab" style="margin-top:0"></p><div id="cal"><svg></svg></div><p class="note">Each dot compares what the volatility model predicted with what actually happened next in this stock. Closer to the diagonal is better. It recalibrates itself with every new bar.</p></div>
   <div class="foot">How it works: levels are 20 and 60 session highs and lows plus the 50 session average. Probabilities are historical frequencies of reaching that distance within the horizon, with a volatility model as a cross-check. The signal reads the daily trend only and never says "buy": no buy rule has shown an edge out of sample yet. For information and education only; not financial advice.</div>

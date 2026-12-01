@@ -10,6 +10,7 @@ on:
       - "research/backtest.mjs"
       - "research/lib.mjs"
       - "research/universe.json"
+      - "research/range.mjs"
 permissions:
   contents: write
 concurrency:
@@ -36,6 +37,8 @@ jobs:
         env:
           REFRESH: "1"
         run: node research/backtest.mjs store/backtest store/backtest/bars
+      - name: Run projected high/low backtest
+        run: node research/range.mjs store/range store/backtest/bars
       - name: Save
         run: |
           cd store
