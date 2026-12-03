@@ -1,12 +1,12 @@
 # Radar5 forward log
 
-Updated 2026-12-02 10:11 UTC. 2 sessions logged, 771 predictions, 128 resolved.
+Updated 2026-12-03 09:24 UTC. 3 sessions logged, 1161 predictions, 257 resolved.
 
 Shown probability = historical frequency (what the app displays). Brier score: lower is better; 0.25 is a coin flip at 50%.
 
 | Horizon | Resolved | Sessions | Avg shown | Happened | Brier shown | Brier model |
 |---|---|---|---|---|---|---|
-| 1 | 128 | 1 | 5.9% | 7.0% | 0.0401 | 0.0406 |
+| 1 | 257 | 2 | 7.4% | 8.6% | 0.0422 | 0.0431 |
 | 5 | 0 | 0 | — | — | — | — |
 | 10 | 0 | 0 | — | — | — | — |
 
@@ -14,10 +14,11 @@ Shown probability = historical frequency (what the app displays). Brier score: l
 
 | Shown | Cases | Avg shown | Happened |
 |---|---|---|---|
-| 0-10% | 105 | 1.1% | 1.0% |
-| 10-20% | 10 | 15.0% | 0.0% |
-| 20-30% | 5 | 25.7% | 60.0% |
-| 30-40% | 4 | 35.7% | 75.0% |
-| 40-50% | 1 | 44.6% | 0.0% |
-| 50-60% | 2 | 57.3% | 50.0% |
-| 60-70% | 1 | 60.1% | 100.0% |
+| 0-10% | 210 | 1.1% | 1.0% |
+| 10-20% | 15 | 15.5% | 0.0% |
+| 20-30% | 8 | 25.1% | 50.0% |
+| 30-40% | 7 | 34.4% | 71.4% |
+| 40-50% | 2 | 45.9% | 0.0% |
+| 50-60% | 8 | 55.5% | 87.5% |
+| 60-70% | 6 | 63.3% | 50.0% |
+| 70-80% | 1 | 70.8% | 100.0% |
