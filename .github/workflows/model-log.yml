@@ -31,6 +31,8 @@ jobs:
           fi
       - name: Log today and resolve past predictions
         run: node research/daily.mjs store/log
+      - name: Train challengers and score register 52
+        run: node research/train.mjs store
       - name: Save
         run: |
           cd store
