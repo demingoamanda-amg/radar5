@@ -1,6 +1,6 @@
 # Radar5 forward log
 
-Updated 2026-12-11 08:42 UTC. 9 sessions logged, 3480 predictions, 1554 resolved.
+Updated 2026-12-11 09:31 UTC. 9 sessions logged, 3480 predictions, 1554 resolved.
 
 Shown probability = historical frequency (what the app displays). Brier score: lower is better; 0.25 is a coin flip at 50%.
 
