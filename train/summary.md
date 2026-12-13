@@ -1,10 +1,12 @@
 # Radar5 daily training (train-v1)
 
-Updated 2026-12-12 22:46 UTC. Forward log: 3480 predictions, 1554 resolved; 1034 scored prospectively against the challengers.
+Updated 2026-12-13 22:06 UTC. Forward log: 3660 predictions, 1554 resolved; 1034 scored prospectively against the challengers.
 
 Challengers are refitted every trading day on all resolved forward-log rows and frozen before outcomes are known. Brier: lower is better. The app, `MODEL_VERSION` and the adoption rule are not changed by this job.
 
-## Prospective Brier, cumulative
+Sets: core (3480 predictions), uranium (180 predictions). Core is the frozen study universe; only core counts for eligibility.
+
+## Prospective Brier, cumulative, core
 
 | Horizon | Scored | Sessions | App (shown historical frequency) | Volatility model | Base rate (training average) | Challenger: blend | Challenger: logistic recalibration | Best |
 |---|---|---|---|---|---|---|---|---|
@@ -12,9 +14,17 @@ Challengers are refitted every trading day on all resolved forward-log rows and 
 | 5 | 520 | 4 | 0.0947 | 0.0997 | 0.2500 | 0.0947 | 0.0947 | App (shown historical frequency) |
 | 10 | 0 | 0 | — | — | — | — | — | — |
 
+## Prospective Brier, cumulative, uranium
+
+| Horizon | Scored | Sessions | App (shown historical frequency) | Volatility model | Base rate (training average) | Challenger: blend | Challenger: logistic recalibration | Best |
+|---|---|---|---|---|---|---|---|---|
+| 1 | 0 | 0 | — | — | — | — | — | — |
+| 5 | 0 | 0 | — | — | — | — | — | — |
+| 10 | 0 | 0 | — | — | — | — | — | — |
+
 Eligible for review (at least 20 sessions and 2000 scored rows, and at least 1% better Brier than the app): none yet.
 
-## Trend (last 10 runs, Brier app → best challenger)
+## Trend, core (last 10 runs, Brier app → best challenger)
 
 | Run | 1 session | 5 sessions | 10 sessions |
 |---|---|---|---|
@@ -24,6 +34,9 @@ Eligible for review (at least 20 sessions and 2000 scored rows, and at least 1% 
 | 2026-12-10 | 0.0390 → 0.0388 (384) | 0.0897 → 0.0897 (387) | — |
 | 2026-12-11 | 0.0494 → 0.0494 (514) | 0.0947 → 0.0947 (520) | — |
 | 2026-12-12 | 0.0494 → 0.0494 (514) | 0.0947 → 0.0947 (520) | — |
+| 2026-12-13 | 0.0494 → 0.0494 (514) | 0.0947 → 0.0947 (520) | — |
+
+Latest fit (2026-12-11): 1s: 904 rows, blend weight on historical 0.75; 5s: 387 rows, blend weight on historical 1; 10s: 0 rows, blend weight on historical 1.
 
 ## Register 52 (BASE-EMP-v1, BOE and CXL, ChatGPT spec)
 
