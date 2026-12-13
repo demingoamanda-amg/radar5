@@ -43,7 +43,12 @@ const f4 = x => (Number.isFinite(x) ? x.toFixed(4) : "—");
 const mean = (a, f) => (a.length ? a.reduce((s, r) => s + f(r), 0) / a.length : NaN);
 
 // ---------- 1-3. challengers on the forward log ----------
-const log = readCsv(logFile).map(r => ({ ...r, key: `${r.date}|${r.symbol}|${r.level_name}|${r.horizon}`, n: +r.horizon,
+// Every log is used for training (more examples, faster learning); scores are kept per set so the
+// frozen study universe ("core") is never mixed with the uranium extension.
+const LOGS = [["core", logFile], ...fs.readdirSync(store).filter(d => d.startsWith("log-") && fs.existsSync(path.join(store, d, "predictions.csv")))
+  .map(d => [d.includes("uranium") ? "uranium" : d.slice(4), path.join(store, d, "predictions.csv")])];
+const SETS = [...new Set(LOGS.map(l => l[0]))];
+const log = LOGS.flatMap(([set, f]) => readCsv(f).map(r => ({ ...r, set }))).map(r => ({ ...r, key: `${r.date}|${r.symbol}|${r.level_name}|${r.horizon}`, n: +r.horizon,
   e: r.p_emp === "" ? +r.p_model : +r.p_emp, m: +r.p_model, up: r.dir === "up" ? 1 : 0, y: r.outcome === "" ? null : +r.outcome }));
 const resolved = log.filter(r => r.y != null);
 const logit = p => Math.log(clip(p) / (1 - clip(p)));
@@ -103,17 +108,17 @@ writeCsv(candFile, CAND_COLS, cands);
 // prospective scores: only rows whose challenger probability was frozen before the outcome was known
 const candBy = new Map(cands.map(c => [c.key, c]));
 const scored = resolved.map(r => ({ r, c: candBy.get(r.key) })).filter(({ r, c }) => c && c.fit_on < r.resolved_on)
-  .map(({ r, c }) => ({ n: r.n, date: r.date, y: r.y, app: r.e, model: r.m, blend: +c.p_blend, logit: +c.p_logit, base: c.base_rate === "" ? 0.5 : +c.base_rate }));
+  .map(({ r, c }) => ({ set: r.set, n: r.n, date: r.date, y: r.y, app: r.e, model: r.m, blend: +c.p_blend, logit: +c.p_logit, base: c.base_rate === "" ? 0.5 : +c.base_rate }));
 const METHODS = { app: "App (shown historical frequency)", model: "Volatility model", base: "Base rate (training average)", blend: "Challenger: blend", logit: "Challenger: logistic recalibration" };
 const histFile = path.join(out, "history.csv");
-const HIST_COLS = ["run_date", "horizon", "scored", "sessions", ...Object.keys(METHODS).map(k => "brier_" + k), ...Object.keys(METHODS).map(k => "logloss_" + k)];
-const history = readCsv(histFile).filter(h => h.run_date !== today);
+const HIST_COLS = ["run_date", "set", "horizon", "scored", "sessions", ...Object.keys(METHODS).map(k => "brier_" + k), ...Object.keys(METHODS).map(k => "logloss_" + k)];
+const history = readCsv(histFile).map(h => ({ ...h, set: h.set || "core" })).filter(h => h.run_date !== today);
 const latest = {};
-for (const n of HORIZONS) {
-  const d = scored.filter(s => s.n === n);
-  const row = { run_date: today, horizon: n, scored: d.length, sessions: new Set(d.map(s => s.date)).size };
+for (const set of SETS) for (const n of HORIZONS) {
+  const d = scored.filter(s => s.set === set && s.n === n);
+  const row = { run_date: today, set, horizon: n, scored: d.length, sessions: new Set(d.map(s => s.date)).size };
   for (const k of Object.keys(METHODS)) { row["brier_" + k] = r6(mean(d, s => brier(s[k], s.y))); row["logloss_" + k] = r6(mean(d, s => logloss(s[k], s.y))); }
-  history.push(row); latest[n] = row;
+  history.push(row); latest[set + "|" + n] = row;
 }
 writeCsv(histFile, HIST_COLS, history);
 
@@ -167,18 +172,22 @@ writeCsv(regFile, REG_COLS, reg);
 // ---------- summary ----------
 let md = `# Radar5 daily training (${TRAIN_VERSION})\n\nUpdated ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC. Forward log: ${log.length} predictions, ${resolved.length} resolved; ${scored.length} scored prospectively against the challengers.\n\n`;
 md += "Challengers are refitted every trading day on all resolved forward-log rows and frozen before outcomes are known. Brier: lower is better. The app, `MODEL_VERSION` and the adoption rule are not changed by this job.\n\n";
-md += `## Prospective Brier, cumulative\n\n| Horizon | Scored | Sessions | ${Object.values(METHODS).join(" | ")} | Best |\n|---|---|---|${Object.keys(METHODS).map(() => "---|").join("")}---|\n`;
+md += `Sets: ${SETS.map(x => `${x} (${log.filter(r => r.set === x).length} predictions)`).join(", ")}. Core is the frozen study universe; only core counts for eligibility.\n\n`;
 const eligible = [];
+for (const set of SETS) {
+md += `## Prospective Brier, cumulative, ${set}\n\n| Horizon | Scored | Sessions | ${Object.values(METHODS).join(" | ")} | Best |\n|---|---|---|${Object.keys(METHODS).map(() => "---|").join("")}---|\n`;
 for (const n of HORIZONS) {
-  const L = latest[n]; if (!L.scored) { md += `| ${n} | 0 | 0 | ${Object.keys(METHODS).map(() => "—").join(" | ")} | — |\n`; continue; }
+  const L = latest[set + "|" + n]; if (!L.scored) { md += `| ${n} | 0 | 0 | ${Object.keys(METHODS).map(() => "—").join(" | ")} | — |\n`; continue; }
   const best = Object.keys(METHODS).sort((a, b) => L["brier_" + a] - L["brier_" + b])[0];
   md += `| ${n} | ${L.scored} | ${L.sessions} | ${Object.keys(METHODS).map(k => f4(+L["brier_" + k])).join(" | ")} | ${METHODS[best]} |\n`;
-  for (const k of ["blend", "logit"]) if (L.sessions >= MIN_ELIGIBLE.sessions && L.scored >= MIN_ELIGIBLE.rows && +L["brier_" + k] <= 0.99 * +L.brier_app) eligible.push(`${METHODS[k]} at ${n} session${n > 1 ? "s" : ""}`);
+  if (set === "core") for (const k of ["blend", "logit"]) if (L.sessions >= MIN_ELIGIBLE.sessions && L.scored >= MIN_ELIGIBLE.rows && +L["brier_" + k] <= 0.99 * +L.brier_app) eligible.push(`${METHODS[k]} at ${n} session${n > 1 ? "s" : ""}`);
 }
-md += `\nEligible for review (at least ${MIN_ELIGIBLE.sessions} sessions and ${MIN_ELIGIBLE.rows} scored rows, and at least 1% better Brier than the app): ${eligible.length ? eligible.join("; ") : "none yet"}.\n`;
-md += "\n## Trend (last 10 runs, Brier app → best challenger)\n\n| Run | " + HORIZONS.map(n => `${n} session${n > 1 ? "s" : ""}`).join(" | ") + " |\n|---|" + HORIZONS.map(() => "---|").join("") + "\n";
+md += "\n";
+}
+md += `Eligible for review (at least ${MIN_ELIGIBLE.sessions} sessions and ${MIN_ELIGIBLE.rows} scored rows, and at least 1% better Brier than the app): ${eligible.length ? eligible.join("; ") : "none yet"}.\n`;
+md += "\n## Trend, core (last 10 runs, Brier app → best challenger)\n\n| Run | " + HORIZONS.map(n => `${n} session${n > 1 ? "s" : ""}`).join(" | ") + " |\n|---|" + HORIZONS.map(() => "---|").join("") + "\n";
 for (const d of [...new Set(history.map(h => h.run_date))].slice(-10)) {
-  md += `| ${d} | ` + HORIZONS.map(n => { const h = history.find(x => x.run_date === d && +x.horizon === n); if (!h || !+h.scored) return "—"; const b = Math.min(+h.brier_blend, +h.brier_logit); return `${f4(+h.brier_app)} → ${f4(b)} (${h.scored})`; }).join(" | ") + " |\n";
+  md += `| ${d} | ` + HORIZONS.map(n => { const h = history.find(x => x.run_date === d && x.set === "core" && +x.horizon === n); if (!h || !+h.scored) return "—"; const b = Math.min(+h.brier_blend, +h.brier_logit); return `${f4(+h.brier_app)} → ${f4(b)} (${h.scored})`; }).join(" | ") + " |\n";
 }
 const fitNow = Object.entries(fits).filter(([k]) => k.startsWith(newDates[newDates.length - 1] + "|"));
 if (fitNow.length) md += `\nLatest fit (${newDates[newDates.length - 1]}): ` + fitNow.map(([k, f]) => `${k.split("|")[1]}s: ${f.nTrain} rows, blend weight on historical ${f.blend}`).join("; ") + ".\n";
