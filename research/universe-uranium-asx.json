@@ -1,0 +1,6 @@
+{
+  "note": "Uranium extension (13 Dec 2026), separate from the frozen study universe. ASX-listed holdings of the URNM ETF not already in universe.json (BOE and DYL are there). Logged after the ASX close to log-uranium-asx/.",
+  "tz": "Australia/Sydney",
+  "closeHour": 17,
+  "symbols": ["PDN.AX", "BMN.AX", "AGE.AX", "LOT.AX", "PEN.AX"]
+}

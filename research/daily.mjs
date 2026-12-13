@@ -1,5 +1,7 @@
 // Daily forward log: what the app predicts today for the fixed universe, and later what happened.
-// Run after the ASX close: node research/daily.mjs <logDir>
+// Run after the market close: node research/daily.mjs <logDir> [universeFile]
+// universeFile defaults to research/universe.json (the frozen study universe). It may set "tz" and "closeHour"
+// (defaults Australia/Sydney and 17) so that a partial session is never logged.
 // Env RADAR5_API: data server (defaults to the deployed Worker). Writes <logDir>/predictions.csv and <logDir>/summary.md.
 import fs from "node:fs";
 import path from "node:path";
@@ -8,16 +10,17 @@ import { analyse, touched, fetchBars, HORIZONS, WINDOW, MODEL_VERSION, brier, ca
 const dir = process.argv[2] || "log";
 const api = process.env.RADAR5_API || "https://radar5.demingogarciaamanda.workers.dev/api";
 const here = path.dirname(new URL(import.meta.url).pathname);
-const { symbols } = JSON.parse(fs.readFileSync(path.join(here, "universe.json"), "utf8"));
+const uni = JSON.parse(fs.readFileSync(process.argv[3] || path.join(here, "universe.json"), "utf8"));
+const { symbols } = uni, TZ = uni.tz || "Australia/Sydney", CLOSE_HOUR = uni.closeHour ?? 17;
 const file = path.join(dir, "predictions.csv");
 const COLS = ["date", "symbol", "close", "level_name", "level", "dir", "dist", "horizon", "p_emp", "n_emp", "p_model", "vol", "regime", "model_version", "outcome", "resolved_on"];
 
 const parse = txt => txt.trim().split("\n").slice(1).filter(Boolean).map(line => Object.fromEntries(line.split(",").map((v, i) => [COLS[i], v])));
 const rows = fs.existsSync(file) ? parse(fs.readFileSync(file, "utf8")) : [];
 const have = new Set(rows.map(r => r.date + "|" + r.symbol));
-const nowSyd = new Intl.DateTimeFormat("en-CA", { timeZone: "Australia/Sydney", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
+const nowSyd = new Intl.DateTimeFormat("en-CA", { timeZone: TZ, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", hourCycle: "h23" }).formatToParts(new Date());
 const part = t => nowSyd.find(p => p.type === t).value;
-const todaySyd = `${part("year")}-${part("month")}-${part("day")}`, hourSyd = +part("hour");
+const todayLocal = `${part("year")}-${part("month")}-${part("day")}`, hourLocal = +part("hour");
 const r6 = x => (Number.isFinite(x) ? +x.toFixed(6) : "");
 
 let added = 0, resolved = 0; const errors = [];
@@ -36,7 +39,7 @@ for (const sym of symbols) {
   // 2) today's prediction, from the last completed session (same maths and 2-year window as the app)
   const last = bars[bars.length - 1];
   if (have.has(last.date + "|" + sym)) continue;
-  if (last.date === todaySyd && hourSyd < 17) continue; // session not closed yet: never log a partial bar
+  if (last.date === todayLocal && hourLocal < CLOSE_HOUR) continue; // session not closed yet: never log a partial bar
   const a = analyse(bars.slice(-WINDOW)); if (!a) continue;
   for (const lv of a.levels) for (const n of HORIZONS) {
     rows.push({ date: last.date, symbol: sym, close: r6(a.P), level_name: lv.name, level: r6(lv.L), dir: lv.up ? "up" : "down", dist: r6(lv.dist), horizon: n,

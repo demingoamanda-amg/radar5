@@ -1,0 +1,36 @@
+# Second daily run, after the US close: logs the non-ASX uranium extension (research/universe-uranium-us.json)
+# and retrains the challengers with everything resolved so far. Results go to the "model-log" branch, like the ASX run.
+name: Model log (US close)
+on:
+  schedule:
+    - cron: "30 22 * * 1-5"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: model-log-branch
+  cancel-in-progress: false
+jobs:
+  log:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check out the model-log branch
+        run: git clone --depth 1 --branch model-log "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" store
+      - name: Log the US/other uranium extension
+        run: node research/daily.mjs store/log-uranium-us research/universe-uranium-us.json || true
+      - name: Train challengers and score register 52
+        run: node research/train.mjs store
+      - name: Save
+        run: |
+          cd store
+          git config user.name "radar5-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && exit 0
+          git commit -m "US-close log $(date -u +%F) [skip ci]"
+          git push origin model-log
