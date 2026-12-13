@@ -11,6 +11,7 @@ on:
       - "research/lib.mjs"
       - "research/universe.json"
       - "research/range.mjs"
+      - "research/prior.mjs"
 permissions:
   contents: write
 concurrency:
@@ -39,6 +40,8 @@ jobs:
         run: node research/backtest.mjs store/backtest store/backtest/bars
       - name: Run projected high/low backtest
         run: node research/range.mjs store/range store/backtest/bars
+      - name: Rebuild the training prior for the daily challengers
+        run: node research/prior.mjs store/train/prior.json store/backtest/bars
       - name: Save
         run: |
           cd store

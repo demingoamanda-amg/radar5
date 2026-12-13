@@ -20,7 +20,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fetchBars, HORIZONS, brier, logloss, clip, pct } from "./lib.mjs";
 
-export const TRAIN_VERSION = "train-v1";
+export const TRAIN_VERSION = "train-v2"; // v2: challengers start from the 5-year backtest prior
 const store = process.argv[2] || ".";
 const api = process.env.RADAR5_API || "https://radar5.demingogarciaamanda.workers.dev/api";
 const logFile = path.join(store, "log", "predictions.csv");
@@ -63,8 +63,9 @@ function solve(A, b) {
   const x = Array(n).fill(0); for (let i = n - 1; i >= 0; i--) { let s = M[i][n]; for (let j = i + 1; j < n; j++) s -= M[i][j] * x[j]; x[i] = s / M[i][i]; }
   return x;
 }
-function fitLogit(train, ridge) { // starts at "app as is" (weight 1 on logit(historical)); ridge pulls back towards it
-  const X = train.map(feats), k = X[0].length, w0 = [0, 1, 0, 0, 0, 0]; let w = w0.slice();
+function fitLogit(train, ridge, w0 = [0, 1, 0, 0, 0, 0]) { // starts at w0 ("app as is", or the backtest prior); ridge pulls back towards it
+  if (!train.length) return w0.slice();
+  const X = train.map(feats), k = X[0].length; let w = w0.slice();
   for (let it = 0; it < 30; it++) {
     const H = Array.from({ length: k }, () => Array(k).fill(0)), g = Array(k).fill(0);
     for (let i = 0; i < X.length; i++) {
@@ -80,25 +81,37 @@ function fitLogit(train, ridge) { // starts at "app as is" (weight 1 on logit(hi
   return w;
 }
 const predLogit = (w, r) => { const x = feats(r); let z = 0; for (let j = 0; j < x.length; j++) z += w[j] * x[j]; return 1 / (1 + Math.exp(-z)); };
-function fitBlend(train) { let best = [Infinity, 1]; for (let k = 0; k <= 20; k++) { const w = k / 20; const s = mean(train, r => brier(w * r.e + (1 - w) * r.m, r.y)); if (s < best[0]) best = [s, w]; } return best[1]; }
+function fitBlend(train, sums0) { let best = [Infinity, 1]; for (let k = 0; k <= 20; k++) { const w = k / 20; const s = (sums0 ? sums0[k] : 0) + train.reduce((t, r) => t + brier(w * r.e + (1 - w) * r.m, r.y), 0); if (s < best[0]) best = [s, w]; } return best[1]; }
+
+// Backtest prior (research/prior.mjs): 5 years of rebuilt predictions of the study universe, used as a starting
+// point so the challengers learn from far more examples. Used only for log dates after its last known outcome.
+const priorFile = path.join(out, "prior.json");
+const PRIOR = fs.existsSync(priorFile) ? JSON.parse(fs.readFileSync(priorFile, "utf8")) : null;
+const PRIOR_RIDGE = 200; // how strongly the forward data is pulled towards the prior's logistic weights
 
 // Each log date is trained only on rows resolved strictly before that date, so frozen probabilities never see their own outcome.
 const candFile = path.join(out, "candidates.csv");
-const CAND_COLS = ["key", "date", "symbol", "level_name", "horizon", "p_blend", "p_logit", "base_rate", "blend_weight", "n_train", "fit_on", "train_version"];
+const CAND_COLS = ["key", "date", "symbol", "level_name", "horizon", "p_blend", "p_logit", "base_rate", "blend_weight", "n_train", "prior_rows", "fit_on", "train_version"];
 const cands = readCsv(candFile);
 const haveCand = new Set(cands.map(c => c.key));
 const fits = {};
 const newDates = [...new Set(log.filter(r => !haveCand.has(r.key)).map(r => r.date))].sort();
 for (const d of newDates) for (const n of HORIZONS) {
   const train = resolved.filter(r => r.n === n && r.resolved_on < d);
-  let fit = { blend: 1, logit: null, base: NaN, nTrain: train.length };
-  if (train.length) fit.base = mean(train, r => r.y);
-  if (train.length >= MIN_TRAIN) { fit.blend = fitBlend(train); fit.logit = fitLogit(train, Math.max(5, 2000 / train.length * 5)); }
+  const P = PRIOR && PRIOR.lastOutcome < d && PRIOR.horizons[n];
+  let fit = { blend: 1, logit: null, base: NaN, nTrain: train.length, priorRows: P ? P.rows : 0 };
+  if (P) {
+    fit.base = (P.base * P.rows + train.reduce((s, r) => s + r.y, 0)) / (P.rows + train.length);
+    fit.blend = fitBlend(train, P.blendSums); fit.logit = fitLogit(train, PRIOR_RIDGE, P.logit);
+  } else {
+    if (train.length) fit.base = mean(train, r => r.y);
+    if (train.length >= MIN_TRAIN) { fit.blend = fitBlend(train); fit.logit = fitLogit(train, Math.max(5, 2000 / train.length * 5)); }
+  }
   fits[`${d}|${n}`] = fit;
   for (const r of log.filter(x => x.date === d && x.n === n && !haveCand.has(x.key))) {
     cands.push({ key: r.key, date: r.date, symbol: r.symbol, level_name: r.level_name, horizon: n,
       p_blend: r6(fit.blend * r.e + (1 - fit.blend) * r.m), p_logit: r6(fit.logit ? predLogit(fit.logit, r) : r.e),
-      base_rate: r6(fit.base), blend_weight: fit.blend, n_train: fit.nTrain, fit_on: today, train_version: TRAIN_VERSION });
+      base_rate: r6(fit.base), blend_weight: fit.blend, n_train: fit.nTrain, prior_rows: fit.priorRows, fit_on: today, train_version: TRAIN_VERSION });
     haveCand.add(r.key);
   }
 }
@@ -190,7 +203,7 @@ for (const d of [...new Set(history.map(h => h.run_date))].slice(-10)) {
   md += `| ${d} | ` + HORIZONS.map(n => { const h = history.find(x => x.run_date === d && x.set === "core" && +x.horizon === n); if (!h || !+h.scored) return "—"; const b = Math.min(+h.brier_blend, +h.brier_logit); return `${f4(+h.brier_app)} → ${f4(b)} (${h.scored})`; }).join(" | ") + " |\n";
 }
 const fitNow = Object.entries(fits).filter(([k]) => k.startsWith(newDates[newDates.length - 1] + "|"));
-if (fitNow.length) md += `\nLatest fit (${newDates[newDates.length - 1]}): ` + fitNow.map(([k, f]) => `${k.split("|")[1]}s: ${f.nTrain} rows, blend weight on historical ${f.blend}`).join("; ") + ".\n";
+if (fitNow.length) md += `\nLatest fit (${newDates[newDates.length - 1]}): ` + fitNow.map(([k, f]) => `${k.split("|")[1]}s: ${f.nTrain} forward rows + ${f.priorRows} backtest rows, blend weight on historical ${f.blend}`).join("; ") + ".\n";
 md += "\n## Register 52 (BASE-EMP-v1, BOE and CXL, ChatGPT spec)\n\nEvent: close at maturity strictly above the origin close. Neutral Brier 0.25. Interval score on log returns, P10-P90 (lower is better).\n\n";
 const done = reg.filter(r => r.y !== undefined && r.y !== "");
 md += "| Symbol | Horizon | Matured | Brier | vs 0.5 | Log loss | P10-P90 coverage | Interval score |\n|---|---|---|---|---|---|---|---|\n";
