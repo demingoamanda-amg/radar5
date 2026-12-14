@@ -1,17 +1,17 @@
-# Radar5 daily training (train-v1)
+# Radar5 daily training (train-v2)
 
-Updated 2026-12-13 22:06 UTC. Forward log: 3660 predictions, 1554 resolved; 1034 scored prospectively against the challengers.
+Updated 2026-12-14 08:38 UTC. Forward log: 4095 predictions, 1810 resolved; 1290 scored prospectively against the challengers.
 
 Challengers are refitted every trading day on all resolved forward-log rows and frozen before outcomes are known. Brier: lower is better. The app, `MODEL_VERSION` and the adoption rule are not changed by this job.
 
-Sets: core (3480 predictions), uranium (180 predictions). Core is the frozen study universe; only core counts for eligibility.
+Sets: core (3858 predictions), uranium (237 predictions). Core is the frozen study universe; only core counts for eligibility.
 
 ## Prospective Brier, cumulative, core
 
 | Horizon | Scored | Sessions | App (shown historical frequency) | Volatility model | Base rate (training average) | Challenger: blend | Challenger: logistic recalibration | Best |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 514 | 4 | 0.0494 | 0.0520 | 0.0767 | 0.0494 | 0.0520 | App (shown historical frequency) |
-| 5 | 520 | 4 | 0.0947 | 0.0997 | 0.2500 | 0.0947 | 0.0947 | App (shown historical frequency) |
+| 1 | 640 | 5 | 0.0495 | 0.0527 | 0.0786 | 0.0497 | 0.0515 | App (shown historical frequency) |
+| 5 | 650 | 5 | 0.0930 | 0.0966 | 0.2500 | 0.0930 | 0.0930 | App (shown historical frequency) |
 | 10 | 0 | 0 | — | — | — | — | — | — |
 
 ## Prospective Brier, cumulative, uranium
@@ -35,8 +35,9 @@ Eligible for review (at least 20 sessions and 2000 scored rows, and at least 1% 
 | 2026-12-11 | 0.0494 → 0.0494 (514) | 0.0947 → 0.0947 (520) | — |
 | 2026-12-12 | 0.0494 → 0.0494 (514) | 0.0947 → 0.0947 (520) | — |
 | 2026-12-13 | 0.0494 → 0.0494 (514) | 0.0947 → 0.0947 (520) | — |
+| 2026-12-14 | 0.0495 → 0.0497 (640) | 0.0930 → 0.0930 (650) | — |
 
-Latest fit (2026-12-11): 1s: 904 rows, blend weight on historical 0.75; 5s: 387 rows, blend weight on historical 1; 10s: 0 rows, blend weight on historical 1.
+Latest fit (2026-12-14): 1s: 1034 forward rows + 128481 backtest rows, blend weight on historical 0.75; 5s: 520 forward rows + 127967 backtest rows, blend weight on historical 0.7; 10s: 0 forward rows + 127319 backtest rows, blend weight on historical 0.65.
 
 ## Register 52 (BASE-EMP-v1, BOE and CXL, ChatGPT spec)
 
@@ -44,13 +45,13 @@ Event: close at maturity strictly above the origin close. Neutral Brier 0.25. In
 
 | Symbol | Horizon | Matured | Brier | vs 0.5 | Log loss | P10-P90 coverage | Interval score |
 |---|---|---|---|---|---|---|---|
-| BOE.AX | 5 | 2 | 0.2556 | worse | 0.7043 | 100.0% | 0.2308 |
+| BOE.AX | 5 | 3 | 0.2553 | worse | 0.7038 | 100.0% | 0.2305 |
 | BOE.AX | 21 | 0 | — | — | — | — | — |
 | BOE.AX | 63 | 0 | — | — | — | — | — |
 | BOE.AX | 126 | 0 | — | — | — | — | — |
-| CXL.AX | 5 | 2 | 0.1753 | better | 0.5424 | 100.0% | 0.2616 |
+| CXL.AX | 5 | 3 | 0.1750 | better | 0.5418 | 100.0% | 0.2615 |
 | CXL.AX | 21 | 0 | — | — | — | — | — |
 | CXL.AX | 63 | 0 | — | — | — | — | — |
 | CXL.AX | 126 | 0 | — | — | — | — | — |
 
-52 register rows still open. Overlapping windows: matured rows are not independent.
+58 register rows still open. Overlapping windows: matured rows are not independent.
