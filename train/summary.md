@@ -1,10 +1,10 @@
 # Radar5 daily training (train-v2)
 
-Updated 2026-12-16 08:39 UTC. Forward log: 5322 predictions, 2731 resolved; 2211 scored prospectively against the challengers.
+Updated 2026-12-16 23:01 UTC. Forward log: 5502 predictions, 2792 resolved; 2272 scored prospectively against the challengers.
 
 Challengers are refitted every trading day on all resolved forward-log rows and frozen before outcomes are known. Brier: lower is better. The app, `MODEL_VERSION` and the adoption rule are not changed by this job.
 
-Sets: core (4602 predictions), uranium (720 predictions). Core is the frozen study universe; only core counts for eligibility.
+Sets: core (4602 predictions), uranium (900 predictions). Core is the frozen study universe; only core counts for eligibility.
 
 ## Prospective Brier, cumulative, core
 
@@ -18,7 +18,7 @@ Sets: core (4602 predictions), uranium (720 predictions). Core is the frozen stu
 
 | Horizon | Scored | Sessions | App (shown historical frequency) | Volatility model | Base rate (training average) | Challenger: blend | Challenger: logistic recalibration | Best |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 159 | 3 | 0.0256 | 0.0244 | 0.0541 | 0.0250 | 0.0258 | Volatility model |
+| 1 | 220 | 3 | 0.0281 | 0.0252 | 0.0675 | 0.0270 | 0.0274 | Volatility model |
 | 5 | 0 | 0 | — | — | — | — | — | — |
 | 10 | 0 | 0 | — | — | — | — | — | — |
 
@@ -38,6 +38,8 @@ Eligible for review (at least 20 sessions and 2000 scored rows, and at least 1% 
 | 2026-12-14 | 0.0495 → 0.0497 (640) | 0.0930 → 0.0930 (650) | — |
 | 2026-12-15 | 0.0492 → 0.0496 (766) | 0.0913 → 0.0913 (776) | 0.1124 → 0.1124 (128) |
 | 2026-12-16 | 0.0508 → 0.0511 (891) | 0.0896 → 0.0896 (904) | 0.1100 → 0.1100 (257) |
+
+Latest fit (2026-12-16): 1s: 1425 forward rows + 128481 backtest rows, blend weight on historical 0.75; 5s: 776 forward rows + 127967 backtest rows, blend weight on historical 0.7; 10s: 128 forward rows + 127319 backtest rows, blend weight on historical 0.65.
 
 ## Register 52 (BASE-EMP-v1, BOE and CXL, ChatGPT spec)
 
