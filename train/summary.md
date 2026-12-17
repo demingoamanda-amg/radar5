@@ -1,24 +1,24 @@
 # Radar5 daily training (train-v2)
 
-Updated 2026-12-16 23:01 UTC. Forward log: 5502 predictions, 2792 resolved; 2272 scored prospectively against the challengers.
+Updated 2026-12-17 07:44 UTC. Forward log: 5937 predictions, 3195 resolved; 2675 scored prospectively against the challengers.
 
 Challengers are refitted every trading day on all resolved forward-log rows and frozen before outcomes are known. Brier: lower is better. The app, `MODEL_VERSION` and the adoption rule are not changed by this job.
 
-Sets: core (4602 predictions), uranium (900 predictions). Core is the frozen study universe; only core counts for eligibility.
+Sets: core (4977 predictions), uranium (960 predictions). Core is the frozen study universe; only core counts for eligibility.
 
 ## Prospective Brier, cumulative, core
 
 | Horizon | Scored | Sessions | App (shown historical frequency) | Volatility model | Base rate (training average) | Challenger: blend | Challenger: logistic recalibration | Best |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 891 | 7 | 0.0508 | 0.0546 | 0.0818 | 0.0511 | 0.0525 | App (shown historical frequency) |
-| 5 | 904 | 7 | 0.0896 | 0.0934 | 0.2362 | 0.0896 | 0.0896 | App (shown historical frequency) |
-| 10 | 257 | 2 | 0.1100 | 0.1215 | 0.2500 | 0.1100 | 0.1100 | App (shown historical frequency) |
+| 1 | 1014 | 8 | 0.0483 | 0.0527 | 0.0777 | 0.0487 | 0.0497 | App (shown historical frequency) |
+| 5 | 1034 | 8 | 0.0914 | 0.0950 | 0.2255 | 0.0914 | 0.0921 | App (shown historical frequency) |
+| 10 | 387 | 3 | 0.1150 | 0.1262 | 0.2500 | 0.1150 | 0.1150 | App (shown historical frequency) |
 
 ## Prospective Brier, cumulative, uranium
 
 | Horizon | Scored | Sessions | App (shown historical frequency) | Volatility model | Base rate (training average) | Challenger: blend | Challenger: logistic recalibration | Best |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 220 | 3 | 0.0281 | 0.0252 | 0.0675 | 0.0270 | 0.0274 | Volatility model |
+| 1 | 240 | 4 | 0.0280 | 0.0256 | 0.0694 | 0.0270 | 0.0271 | Volatility model |
 | 5 | 0 | 0 | — | — | — | — | — | — |
 | 10 | 0 | 0 | — | — | — | — | — | — |
 
@@ -28,7 +28,6 @@ Eligible for review (at least 20 sessions and 2000 scored rows, and at least 1% 
 
 | Run | 1 session | 5 sessions | 10 sessions |
 |---|---|---|---|
-| 2026-12-07 | — | — | — |
 | 2026-12-08 | 0.0373 → 0.0379 (130) | 0.0758 → 0.0758 (128) | — |
 | 2026-12-09 | 0.0355 → 0.0358 (256) | 0.0828 → 0.0828 (257) | — |
 | 2026-12-10 | 0.0390 → 0.0388 (384) | 0.0897 → 0.0897 (387) | — |
@@ -38,8 +37,9 @@ Eligible for review (at least 20 sessions and 2000 scored rows, and at least 1% 
 | 2026-12-14 | 0.0495 → 0.0497 (640) | 0.0930 → 0.0930 (650) | — |
 | 2026-12-15 | 0.0492 → 0.0496 (766) | 0.0913 → 0.0913 (776) | 0.1124 → 0.1124 (128) |
 | 2026-12-16 | 0.0508 → 0.0511 (891) | 0.0896 → 0.0896 (904) | 0.1100 → 0.1100 (257) |
+| 2026-12-17 | 0.0483 → 0.0487 (1014) | 0.0914 → 0.0914 (1034) | 0.1150 → 0.1150 (387) |
 
-Latest fit (2026-12-16): 1s: 1425 forward rows + 128481 backtest rows, blend weight on historical 0.75; 5s: 776 forward rows + 127967 backtest rows, blend weight on historical 0.7; 10s: 128 forward rows + 127319 backtest rows, blend weight on historical 0.65.
+Latest fit (2026-12-17): 1s: 1631 forward rows + 128481 backtest rows, blend weight on historical 0.75; 5s: 904 forward rows + 127967 backtest rows, blend weight on historical 0.7; 10s: 257 forward rows + 127319 backtest rows, blend weight on historical 0.65.
 
 ## Register 52 (BASE-EMP-v1, BOE and CXL, ChatGPT spec)
 
@@ -47,13 +47,13 @@ Event: close at maturity strictly above the origin close. Neutral Brier 0.25. In
 
 | Symbol | Horizon | Matured | Brier | vs 0.5 | Log loss | P10-P90 coverage | Interval score |
 |---|---|---|---|---|---|---|---|
-| BOE.AX | 5 | 5 | 0.2546 | worse | 0.7024 | 100.0% | 0.2301 |
+| BOE.AX | 5 | 6 | 0.2542 | worse | 0.7016 | 100.0% | 0.2300 |
 | BOE.AX | 21 | 0 | — | — | — | — | — |
 | BOE.AX | 63 | 0 | — | — | — | — | — |
 | BOE.AX | 126 | 0 | — | — | — | — | — |
-| CXL.AX | 5 | 5 | 0.1745 | better | 0.5408 | 100.0% | 0.2615 |
+| CXL.AX | 5 | 6 | 0.1743 | better | 0.5405 | 100.0% | 0.2615 |
 | CXL.AX | 21 | 0 | — | — | — | — | — |
 | CXL.AX | 63 | 0 | — | — | — | — | — |
 | CXL.AX | 126 | 0 | — | — | — | — | — |
 
-70 register rows still open. Overlapping windows: matured rows are not independent.
+76 register rows still open. Overlapping windows: matured rows are not independent.
