@@ -1,6 +1,6 @@
 # Radar5 daily training (train-v2)
 
-Updated 2026-12-18 07:47 UTC. Forward log: 6546 predictions, 3659 resolved; 3139 scored prospectively against the challengers.
+Updated 2026-12-18 08:31 UTC. Forward log: 6546 predictions, 3659 resolved; 3139 scored prospectively against the challengers.
 
 Challengers are refitted every trading day on all resolved forward-log rows and frozen before outcomes are known. Brier: lower is better. The app, `MODEL_VERSION` and the adoption rule are not changed by this job.
 
@@ -38,8 +38,6 @@ Eligible for review (at least 20 sessions and 2000 scored rows, and at least 1% 
 | 2026-12-16 | 0.0508 → 0.0511 (891) | 0.0896 → 0.0896 (904) | 0.1100 → 0.1100 (257) |
 | 2026-12-17 | 0.0483 → 0.0487 (1014) | 0.0914 → 0.0914 (1034) | 0.1150 → 0.1150 (387) |
 | 2026-12-18 | 0.0479 → 0.0483 (1139) | 0.0918 → 0.0918 (1160) | 0.1161 → 0.1161 (520) |
-
-Latest fit (2026-12-18): 1s: 1834 forward rows + 128481 backtest rows, blend weight on historical 0.75; 5s: 1034 forward rows + 127967 backtest rows, blend weight on historical 0.7; 10s: 387 forward rows + 127319 backtest rows, blend weight on historical 0.65.
 
 ## Register 52 (BASE-EMP-v1, BOE and CXL, ChatGPT spec)
 
