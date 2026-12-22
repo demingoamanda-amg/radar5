@@ -1,25 +1,25 @@
 # Radar5 daily training (train-v2)
 
-Updated 2026-12-21 23:09 UTC. Forward log: 7368 predictions, 4316 resolved; 3796 scored prospectively against the challengers.
+Updated 2026-12-22 07:50 UTC. Forward log: 7842 predictions, 4744 resolved; 4224 scored prospectively against the challengers.
 
 Challengers are refitted every trading day on all resolved forward-log rows and frozen before outcomes are known. Brier: lower is better. The app, `MODEL_VERSION` and the adoption rule are not changed by this job.
 
-Sets: core (5766 predictions), uranium (1602 predictions). Core is the frozen study universe; only core counts for eligibility.
+Sets: core (6177 predictions), uranium (1665 predictions). Core is the frozen study universe; only core counts for eligibility.
 
 ## Prospective Brier, cumulative, core
 
 | Horizon | Scored | Sessions | App (shown historical frequency) | Volatility model | Base rate (training average) | Challenger: blend | Challenger: logistic recalibration | Best |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 1265 | 10 | 0.0484 | 0.0524 | 0.0748 | 0.0486 | 0.0494 | App (shown historical frequency) |
-| 5 | 1286 | 10 | 0.0930 | 0.0958 | 0.2133 | 0.0927 | 0.0932 | Challenger: blend |
-| 10 | 650 | 5 | 0.1121 | 0.1210 | 0.2500 | 0.1121 | 0.1121 | App (shown historical frequency) |
+| 1 | 1402 | 11 | 0.0465 | 0.0510 | 0.0730 | 0.0468 | 0.0472 | App (shown historical frequency) |
+| 5 | 1411 | 11 | 0.0939 | 0.0967 | 0.2094 | 0.0935 | 0.0940 | Challenger: blend |
+| 10 | 776 | 6 | 0.1096 | 0.1189 | 0.2500 | 0.1096 | 0.1096 | App (shown historical frequency) |
 
 ## Prospective Brier, cumulative, uranium
 
 | Horizon | Scored | Sessions | App (shown historical frequency) | Volatility model | Base rate (training average) | Challenger: blend | Challenger: logistic recalibration | Best |
 |---|---|---|---|---|---|---|---|---|
-| 1 | 456 | 6 | 0.0387 | 0.0377 | 0.0800 | 0.0381 | 0.0379 | Volatility model |
-| 5 | 139 | 2 | 0.0568 | 0.0625 | 0.1219 | 0.0575 | 0.0555 | Challenger: logistic recalibration |
+| 1 | 476 | 7 | 0.0401 | 0.0409 | 0.0787 | 0.0399 | 0.0399 | Challenger: blend |
+| 5 | 159 | 3 | 0.0585 | 0.0668 | 0.1267 | 0.0599 | 0.0581 | Challenger: logistic recalibration |
 | 10 | 0 | 0 | — | — | — | — | — | — |
 
 Eligible for review (at least 20 sessions and 2000 scored rows, and at least 1% better Brier than the app): none yet.
@@ -28,7 +28,6 @@ Eligible for review (at least 20 sessions and 2000 scored rows, and at least 1% 
 
 | Run | 1 session | 5 sessions | 10 sessions |
 |---|---|---|---|
-| 2026-12-10 | 0.0390 → 0.0388 (384) | 0.0897 → 0.0897 (387) | — |
 | 2026-12-11 | 0.0494 → 0.0494 (514) | 0.0947 → 0.0947 (520) | — |
 | 2026-12-12 | 0.0494 → 0.0494 (514) | 0.0947 → 0.0947 (520) | — |
 | 2026-12-13 | 0.0494 → 0.0494 (514) | 0.0947 → 0.0947 (520) | — |
@@ -38,8 +37,9 @@ Eligible for review (at least 20 sessions and 2000 scored rows, and at least 1% 
 | 2026-12-17 | 0.0483 → 0.0487 (1014) | 0.0914 → 0.0914 (1034) | 0.1150 → 0.1150 (387) |
 | 2026-12-18 | 0.0479 → 0.0483 (1139) | 0.0918 → 0.0918 (1160) | 0.1161 → 0.1161 (520) |
 | 2026-12-21 | 0.0484 → 0.0486 (1265) | 0.0930 → 0.0927 (1286) | 0.1121 → 0.1121 (650) |
+| 2026-12-22 | 0.0465 → 0.0468 (1402) | 0.0939 → 0.0935 (1411) | 0.1096 → 0.1096 (776) |
 
-Latest fit (2026-12-21): 1s: 2037 forward rows + 128481 backtest rows, blend weight on historical 0.75; 5s: 1220 forward rows + 127967 backtest rows, blend weight on historical 0.7; 10s: 520 forward rows + 127319 backtest rows, blend weight on historical 0.65.
+Latest fit (2026-12-22): 1s: 2241 forward rows + 128481 backtest rows, blend weight on historical 0.75; 5s: 1425 forward rows + 127967 backtest rows, blend weight on historical 0.7; 10s: 650 forward rows + 127319 backtest rows, blend weight on historical 0.65.
 
 ## Register 52 (BASE-EMP-v1, BOE and CXL, ChatGPT spec)
 
@@ -47,13 +47,13 @@ Event: close at maturity strictly above the origin close. Neutral Brier 0.25. In
 
 | Symbol | Horizon | Matured | Brier | vs 0.5 | Log loss | P10-P90 coverage | Interval score |
 |---|---|---|---|---|---|---|---|
-| BOE.AX | 5 | 8 | 0.2535 | worse | 0.7001 | 100.0% | 0.2297 |
+| BOE.AX | 5 | 9 | 0.2531 | worse | 0.6993 | 100.0% | 0.2297 |
 | BOE.AX | 21 | 0 | — | — | — | — | — |
 | BOE.AX | 63 | 0 | — | — | — | — | — |
 | BOE.AX | 126 | 0 | — | — | — | — | — |
-| CXL.AX | 5 | 8 | 0.1950 | better | 0.5822 | 100.0% | 0.2614 |
+| CXL.AX | 5 | 9 | 0.2111 | better | 0.6147 | 100.0% | 0.2614 |
 | CXL.AX | 21 | 0 | — | — | — | — | — |
 | CXL.AX | 63 | 0 | — | — | — | — | — |
 | CXL.AX | 126 | 0 | — | — | — | — | — |
 
-88 register rows still open. Overlapping windows: matured rows are not independent.
+94 register rows still open. Overlapping windows: matured rows are not independent.
