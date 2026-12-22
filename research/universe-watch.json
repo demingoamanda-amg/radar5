@@ -1,0 +1,7 @@
+{
+  "note": "Direction panel only: holdings followed outside the study universe (BOE is already in universe.json).",
+  "set": "watch",
+  "tz": "Australia/Sydney",
+  "closeHour": 17,
+  "symbols": ["CXL.AX"]
+}
