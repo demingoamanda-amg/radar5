@@ -6,7 +6,7 @@
 //            (state from the 21-session return and the close vs the 50-session average), shrunk towards base.
 // Rows are scored when the window closes. Nothing is fitted on outcomes that were unknown at the origin, and
 // every score is compared with a coin flip (p = 0.5, Brier 0.25). Writes <store>/train/direction.csv,
-// <store>/train/direction.md and <store>/train/current.md (live BOE and CXL forecasts with their track record).
+// <store>/train/direction.md and <store>/train/current.md (live forecasts for the watch list (BOE, CXL, MI6, CXO, OBM) with their track record).
 import fs from "node:fs";
 import path from "node:path";
 import { fetchBars, brier, pct } from "./lib.mjs";
@@ -16,7 +16,7 @@ const store = process.argv[2] || ".";
 const files = process.argv.slice(3);
 const api = process.env.RADAR5_API || "https://radar5.demingogarciaamanda.workers.dev/api";
 const out = path.join(store, "train"); fs.mkdirSync(out, { recursive: true });
-const H = [5, 21, 63], PRIOR = 30, MIN_PAST = 250, WATCH = ["BOE.AX", "CXL.AX"];
+const H = [5, 21, 63], PRIOR = 30, MIN_PAST = 250, WATCH = ["BOE.AX", "CXL.AX", "MI6.AX", "CXO.AX", "OBM.AX"];
 const COLS = ["origin_date", "symbol", "set", "horizon", "close", "state", "n_base", "p_base", "n_state", "p_trend", "version", "maturity_date", "close_maturity", "y"];
 const file = path.join(out, "direction.csv");
 const readCsv = f => { if (!fs.existsSync(f)) return []; const [h, ...l] = fs.readFileSync(f, "utf8").trim().split("\n"); const c = h.split(","); return l.filter(Boolean).map(x => Object.fromEntries(x.split(",").map((v, i) => [c[i], v]))); };
@@ -96,9 +96,9 @@ for (const [g, f] of groups) for (const h of H) {
 if (errors.length) md += `\n## Errors in the last run\n\n${errors.map(e => "- " + e).join("\n")}\n`;
 fs.writeFileSync(path.join(out, "direction.md"), md);
 
-// ---------- live forecasts for BOE and CXL ----------
+// ---------- live forecasts for the watch list ----------
 const reg = readCsv(path.join(out, "register52.csv"));
-let cur = `# Live forecasts: BOE and CXL\n\nUpdated ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC. Experimental, not trading advice. P(up) = probability that the close after h sessions is above the last close.\n\n`;
+let cur = `# Live forecasts: BOE, CXL, MI6, CXO, OBM\n\nUpdated ${new Date().toISOString().slice(0, 16).replace("T", " ")} UTC. Experimental, not trading advice. P(up) = probability that the close after h sessions is above the last close.\n\n`;
 cur += "| Symbol | Origin | Close | Trend state | Horizon | P(up) base | P(up) trend | P10 | P50 | P90 | Track record (trend vs coin) |\n|---|---|---|---|---|---|---|---|---|---|---|\n";
 for (const sym of WATCH) {
   const last = rows.filter(r => r.symbol === sym).map(r => r.origin_date).sort().pop(); if (!last) continue;
@@ -108,6 +108,6 @@ for (const sym of WATCH) {
     cur += `| ${sym} | ${last} | ${r.close} | ${r.state} | ${r.horizon} | ${pct(+r.p_base)} | ${pct(+r.p_trend)} | ${band ? (+band.p10).toFixed(3) : "—"} | ${band ? (+band.p50).toFixed(3) : "—"} | ${band ? (+band.p90).toFixed(3) : "—"} | ${s ? `${f4(s.trend)} vs 0.25, ${s.n} scored, ${verdict(s)}` : "no matured forecasts yet"} |\n`;
   }
 }
-cur += "\nP10-P90 come from register 52 (ChatGPT's BASE-EMP-v1); its own Brier, coverage and interval score are in summary.md. Full panel: direction.md.\n";
+cur += "\nP10-P90 come from register 52 (ChatGPT's BASE-EMP-v1, BOE and CXL only); its own Brier, coverage and interval score are in summary.md. Full panel: direction.md.\n";
 fs.writeFileSync(path.join(out, "current.md"), cur);
 console.log(md); console.log(cur);
