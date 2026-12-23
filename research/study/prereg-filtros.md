@@ -40,3 +40,13 @@ tick plus half a tick slippage. Resting limit or stop fills at the level pay non
 - X2 ATR exit: base strategy with a resting stop order at E - 1.5 x ATR14 (signal day) instead of 0.97E; same
   worst-case rules as X1; target unchanged at 1.05E.
 - Now 9 tests: intervals become 99.44% (Bonferroni for 9).
+
+## Addendum 2 (written 2026-12-23 07:16 UTC, before running it): previous lows
+- H7: limit buy at L = lowest low of the 126 sessions (6 months) that end 21 sessions before the signal day, when
+  the close is between 1% and 20% above L. Same filters except close > EMA50 (a stock near a 6-month low is
+  rarely above it). Order alive 10 sessions; target 1.05L, stop on a close < 0.97L, max 5 sessions; same costs and
+  worst-case rules.
+- H8: the same with 252 sessions (12 months).
+- Reported also: share that reach +5% within 5 sessions, share that lose the low (close < 0.97L), and the
+  average further fall over the next 21 sessions after losing it. Control: same mechanics at a random level of
+  the same distance. Now 11 tests: intervals 99.55%.
