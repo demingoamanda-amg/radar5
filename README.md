@@ -23,3 +23,11 @@ The app's probabilities are tested on a fixed list of ASX stocks (`research/univ
 - Results are written to the `model-log` branch (`log/summary.md`, `backtest/results.md`), so `main` and the deploy are not touched.
 
 Validation rules (frozen 30 Nov 2026): the universe, the maths (`MODEL_VERSION` in `research/lib.mjs`) and the adoption rule do not change during the study. The backtest years are reused every month, so a backtest win only makes a candidate eligible; it is adopted in the app only after it also beats the current model on forward-log predictions dated after the candidate was frozen. Every change to the maths gets a new `MODEL_VERSION`, so logged predictions always say which version made them.
+
+## Live paper tracking: big falls near lows (`research/falls-live.mjs`)
+
+Research only, no real money. Rules frozen on 2026-12-23 (see `research/study/prereg-caidas.md`): a 10-session fall of at least
+4 x ATR14 to within 10% of the 6-month low, on the frozen list `research/universe-falls.json` (113 ASX stocks under $2 with
+liquidity). Paper trade: buy at the next open, sell 21 sessions later, after Stake costs and one tick each way, next to a random
+eligible stock of the same day. The daily workflow writes `train/falls-live.csv` and `train/falls-live.md` on `model-log`.
+Review at 30 closed signal trades. It does not change the app, `MODEL_VERSION` or the frozen validation rules.

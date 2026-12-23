@@ -37,6 +37,8 @@ jobs:
         run: node research/train.mjs store
       - name: Direction panel (ASX)
         run: node research/direction.mjs store research/universe.json research/universe-watch.json research/universe-uranium-asx.json || true
+      - name: Paper tracking of big falls near lows
+        run: node research/falls-live.mjs store || true
       - name: Save
         run: |
           cd store
