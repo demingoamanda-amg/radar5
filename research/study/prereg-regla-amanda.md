@@ -30,3 +30,17 @@ DESIGN 2008-2020, HOLDOUT 2021-2026 (once, only if DESIGN passes). 6 tests (3 ba
 bootstrap over months. Ideas tested so far on these data: many (see results files); this is idea 6 for strategy B.
 PASSES DESIGN if mean net per trade > 0 with interval above 0, >= 100 trades and beats the control.
 CONFIRMED if, on HOLDOUT, mean > 0 and beats the control. Reported: trades, hit rate, average win, average loss.
+
+## Addendum (2026-12-23 08:30 UTC, still before any result): everything together, plus a score
+No result of the version above had been seen when this was written.
+Extra conditions on day j:
+4. MACD(12,26,9): the histogram is below 0 and rising (hist[j] > hist[j-1]), or the MACD line crossed above its signal
+   line within the last 3 sessions.
+5. Volume dried up during the fall: average volume of j-5..j-1 <= 0.8 x average volume of j-25..j-6.
+6. Accumulation over several sessions: on-balance volume higher than 10 sessions earlier.
+Versions tested (same bands, exits, costs, periods):
+- V1 = conditions 1-3 (as above). V2 = all six conditions together.
+- SCORE: on every day where condition 1 holds (5-session cool-down per stock), count how many of conditions 2-6 hold
+  (0 to 5). Report mean net, hit rate, average win and loss by score, and the slope of mean net per extra condition
+  (bootstrap over months). Her idea is supported only if the slope is > 0 with its interval above 0.
+Total tests: V1 6 + V2 6 + slope 6 = 18, intervals 99.72%. No combination is searched for afterwards.
