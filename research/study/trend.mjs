@@ -1,7 +1,7 @@
 import fs from "node:fs";
 const files=fs.readdirSync("bars").filter(f=>f.endsWith(".AX.json"));
 const tick=p=>p<0.1?0.001:0.005; const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:NaN;
-let seed=5; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+let seed=5; const rnd=()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^(seed>>>15),1|seed);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296};
 const S={};
 for(const f of files){ const b=JSON.parse(fs.readFileSync("bars/"+f)); const c=b.map(x=>x.close);
   const e50=[c[0]],e20=[c[0]]; for(let i=1;i<c.length;i++){e50.push(2/51*c[i]+49/51*e50[i-1]); e20.push(2/21*c[i]+19/21*e20[i-1]);}

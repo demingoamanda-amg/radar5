@@ -4,7 +4,7 @@ const HOLD=+((process.argv.find(a=>a.startsWith("hold="))||"hold=5").slice(5));
 const FILL_LE=process.argv.includes("fillLE"), OPT=process.argv.includes("opt"), CTRL=process.argv.includes("control");
 const tick=p=>p<0.1?0.001:0.005; const r3=x=>Math.round(x*1000)/1000;
 const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
-let seed=3; const rnd=()=>{seed=(seed*1103515245+12345)%2147483648;return seed/2147483648};
+let seed=3; const rnd=()=>{seed=(seed+0x6D2B79F5)|0;let t=Math.imul(seed^(seed>>>15),1|seed);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296};
 const dists = CTRL ? JSON.parse(fs.readFileSync("dists.json")) : [];
 const trades=[], myd=[];
 function caseStats(b,from,to,E){ // cases with touch day j in [from,to), outcome window must end < to
