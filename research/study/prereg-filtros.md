@@ -34,3 +34,9 @@ tick plus half a tick slippage. Resting limit or stop fills at the level pay non
   control of the same mechanics (as in prereg-rebote.md), and the discovery set points the same way (mean > 0).
 - HELPS (filters H1-H3): kept trades beat the dropped ones on the confirmation set, reported with counts.
 - Otherwise: not confirmed. If nothing is confirmed we say so.
+
+## Addendum (written 2026-12-23 07:08 UTC, still before any result of this test)
+- H6 EMA confluence: only place the order if E is within 1% of the EMA20, EMA50 or EMA100 at the signal close.
+- X2 ATR exit: base strategy with a resting stop order at E - 1.5 x ATR14 (signal day) instead of 0.97E; same
+  worst-case rules as X1; target unchanged at 1.05E.
+- Now 9 tests: intervals become 99.44% (Bonferroni for 9).
