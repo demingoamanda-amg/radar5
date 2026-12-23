@@ -25,6 +25,8 @@ jobs:
         run: node research/daily.mjs store/log-uranium-us research/universe-uranium-us.json || true
       - name: Train challengers and score register 52
         run: node research/train.mjs store
+      - name: Direction panel (US close)
+        run: node research/direction.mjs store research/universe-uranium-us.json || true
       - name: Save
         run: |
           cd store
