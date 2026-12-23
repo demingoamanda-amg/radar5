@@ -1,10 +1,10 @@
 # Radar5 daily training (train-v2)
 
-Updated 2026-12-23 05:56 UTC. Forward log: 8013 predictions, 5292 resolved; 4772 scored prospectively against the challengers.
+Updated 2026-12-23 06:03 UTC. Forward log: 8490 predictions, 5292 resolved; 4772 scored prospectively against the challengers.
 
 Challengers are refitted every trading day on all resolved forward-log rows and frozen before outcomes are known. Brier: lower is better. The app, `MODEL_VERSION` and the adoption rule are not changed by this job.
 
-Sets: core (6177 predictions), uranium (1836 predictions). Core is the frozen study universe; only core counts for eligibility.
+Sets: core (6594 predictions), uranium (1896 predictions). Core is the frozen study universe; only core counts for eligibility.
 
 ## Prospective Brier, cumulative, core
 
@@ -39,19 +39,21 @@ Eligible for review (at least 20 sessions and 2000 scored rows, and at least 1% 
 | 2026-12-22 | 0.0465 → 0.0468 (1402) | 0.0939 → 0.0935 (1411) | 0.1096 → 0.1096 (776) |
 | 2026-12-23 | 0.0461 → 0.0466 (1539) | 0.0951 → 0.0946 (1534) | 0.1094 → 0.1094 (904) |
 
+Latest fit (2026-12-23): 1s: 2456 forward rows + 128481 backtest rows, blend weight on historical 0.75; 5s: 1631 forward rows + 127967 backtest rows, blend weight on historical 0.7; 10s: 776 forward rows + 127319 backtest rows, blend weight on historical 0.65.
+
 ## Register 52 (BASE-EMP-v1, BOE and CXL, ChatGPT spec)
 
 Event: close at maturity strictly above the origin close. Neutral Brier 0.25. Interval score on log returns, P10-P90 (lower is better).
 
 | Symbol | Horizon | Matured | Brier | vs 0.5 | Log loss | P10-P90 coverage | Interval score |
 |---|---|---|---|---|---|---|---|
-| BOE.AX | 5 | 9 | 0.2531 | worse | 0.6993 | 100.0% | 0.2297 |
+| BOE.AX | 5 | 10 | 0.2528 | worse | 0.6987 | 100.0% | 0.2296 |
 | BOE.AX | 21 | 0 | — | — | — | — | — |
 | BOE.AX | 63 | 0 | — | — | — | — | — |
 | BOE.AX | 126 | 0 | — | — | — | — | — |
-| CXL.AX | 5 | 9 | 0.2111 | better | 0.6147 | 100.0% | 0.2614 |
+| CXL.AX | 5 | 10 | 0.2240 | better | 0.6408 | 100.0% | 0.2614 |
 | CXL.AX | 21 | 0 | — | — | — | — | — |
 | CXL.AX | 63 | 0 | — | — | — | — | — |
 | CXL.AX | 126 | 0 | — | — | — | — | — |
 
-94 register rows still open. Overlapping windows: matured rows are not independent.
+100 register rows still open. Overlapping windows: matured rows are not independent.

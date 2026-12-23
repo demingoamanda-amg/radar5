@@ -1,14 +1,23 @@
-# Live forecasts: BOE and CXL
+# Live forecasts: BOE, CXL, MI6, CXO, OBM
 
-Updated 2026-12-23 05:56 UTC. Experimental, not trading advice. P(up) = probability that the close after h sessions is above the last close.
+Updated 2026-12-23 06:04 UTC. Experimental, not trading advice. P(up) = probability that the close after h sessions is above the last close.
 
 | Symbol | Origin | Close | Trend state | Horizon | P(up) base | P(up) trend | P10 | P50 | P90 | Track record (trend vs coin) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| BOE.AX | 2026-12-22 | 1.625 | up | 5 | 50.1% | 47.9% | 1.453 | 1.629 | 1.827 | no matured forecasts yet |
-| BOE.AX | 2026-12-22 | 1.625 | up | 21 | 46.7% | 40.3% | 1.307 | 1.610 | 2.036 | no matured forecasts yet |
-| BOE.AX | 2026-12-22 | 1.625 | up | 63 | 50.0% | 39.5% | 1.144 | 1.630 | 2.219 | no matured forecasts yet |
-| CXL.AX | 2026-12-22 | 0.185 | down | 5 | 41.6% | 40.9% | 0.160 | 0.182 | 0.208 | no matured forecasts yet |
-| CXL.AX | 2026-12-22 | 0.185 | down | 21 | 35.9% | 35.5% | 0.133 | 0.172 | 0.235 | no matured forecasts yet |
-| CXL.AX | 2026-12-22 | 0.185 | down | 63 | 27.5% | 28.1% | 0.100 | 0.151 | 0.247 | no matured forecasts yet |
+| BOE.AX | 2026-12-23 | 1.62 | up | 5 | 50.2% | 48.0% | 1.449 | 1.625 | 1.822 | no matured forecasts yet |
+| BOE.AX | 2026-12-23 | 1.62 | up | 21 | 46.8% | 40.3% | 1.303 | 1.605 | 2.030 | no matured forecasts yet |
+| BOE.AX | 2026-12-23 | 1.62 | up | 63 | 50.0% | 39.6% | 1.140 | 1.625 | 2.212 | no matured forecasts yet |
+| CXL.AX | 2026-12-23 | 0.19 | down | 5 | 41.7% | 41.0% | 0.164 | 0.187 | 0.213 | no matured forecasts yet |
+| CXL.AX | 2026-12-23 | 0.19 | down | 21 | 35.9% | 35.5% | 0.136 | 0.177 | 0.241 | no matured forecasts yet |
+| CXL.AX | 2026-12-23 | 0.19 | down | 63 | 27.5% | 28.0% | 0.102 | 0.155 | 0.253 | no matured forecasts yet |
+| MI6.AX | 2026-12-23 | 0.79 | up | 5 | 41.8% | 42.3% | — | — | — | no matured forecasts yet |
+| MI6.AX | 2026-12-23 | 0.79 | up | 21 | 47.0% | 48.6% | — | — | — | no matured forecasts yet |
+| MI6.AX | 2026-12-23 | 0.79 | up | 63 | 45.5% | 48.5% | — | — | — | no matured forecasts yet |
+| CXO.AX | 2026-12-23 | 0.255 | up | 5 | 41.8% | 42.9% | — | — | — | no matured forecasts yet |
+| CXO.AX | 2026-12-23 | 0.255 | up | 21 | 43.2% | 39.1% | — | — | — | no matured forecasts yet |
+| CXO.AX | 2026-12-23 | 0.255 | up | 63 | 44.1% | 35.0% | — | — | — | no matured forecasts yet |
+| OBM.AX | 2026-12-23 | 1.415 | up | 5 | 50.2% | 50.4% | — | — | — | no matured forecasts yet |
+| OBM.AX | 2026-12-23 | 1.415 | up | 21 | 59.6% | 63.3% | — | — | — | no matured forecasts yet |
+| OBM.AX | 2026-12-23 | 1.415 | up | 63 | 69.8% | 72.4% | — | — | — | no matured forecasts yet |
 
-P10-P90 come from register 52 (ChatGPT's BASE-EMP-v1); its own Brier, coverage and interval score are in summary.md. Full panel: direction.md.
+P10-P90 come from register 52 (ChatGPT's BASE-EMP-v1, BOE and CXL only); its own Brier, coverage and interval score are in summary.md. Full panel: direction.md.
