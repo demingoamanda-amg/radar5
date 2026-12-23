@@ -1,6 +1,6 @@
 # Radar5 daily training (train-v2)
 
-Updated 2026-12-23 07:42 UTC. Forward log: 8490 predictions, 5292 resolved; 4772 scored prospectively against the challengers.
+Updated 2026-12-23 07:51 UTC. Forward log: 8490 predictions, 5292 resolved; 4772 scored prospectively against the challengers.
 
 Challengers are refitted every trading day on all resolved forward-log rows and frozen before outcomes are known. Brier: lower is better. The app, `MODEL_VERSION` and the adoption rule are not changed by this job.
 
