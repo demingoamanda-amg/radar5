@@ -1,6 +1,6 @@
 # Live forecasts: BOE, CXL, MI6, CXO, OBM
 
-Updated 2026-12-24 23:14 UTC. Experimental, not trading advice. P(up) = probability that the close after h sessions is above the last close.
+Updated 2026-12-25 07:52 UTC. Experimental, not trading advice. P(up) = probability that the close after h sessions is above the last close.
 
 | Symbol | Origin | Close | Trend state | Horizon | P(up) base | P(up) trend | P10 | P50 | P90 | Track record (trend vs coin) |
 |---|---|---|---|---|---|---|---|---|---|---|
