@@ -1,6 +1,6 @@
 # Live paper tracking: big falls near 6-month lows (falls-v1)
 
-Updated 2026-12-25 07:52 UTC. Paper only, not trading advice. Rules frozen on 2026-12-23 (research/falls-live.mjs). Universe: 113 ASX stocks under $2 with liquidity. Buy at the next open, sell 21 sessions later, after Stake costs and one tick each way.
+Updated 2026-12-25 08:36 UTC. Paper only, not trading advice. Rules frozen on 2026-12-23 (research/falls-live.mjs). Universe: 113 ASX stocks under $2 with liquidity. Buy at the next open, sell 21 sessions later, after Stake costs and one tick each way.
 
 | | Closed trades | Mean net per trade | Closed higher | Reached +10% | Fell 10% at some point |
 |---|---|---|---|---|---|
