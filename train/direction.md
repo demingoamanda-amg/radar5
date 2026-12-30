@@ -1,6 +1,6 @@
 # Direction panel (dir-v1)
 
-Updated 2026-12-29 15:58 UTC. 576 forecasts frozen, 0 scored. Event: close after h sessions above the origin close. Brier: lower is better; a coin flip scores 0.25. "Beats the coin" needs at least 20 origin dates and a 95% interval (bootstrapped over dates) entirely below the coin.
+Updated 2026-12-30 02:56 UTC. 624 forecasts frozen, 0 scored. Event: close after h sessions above the origin close. Brier: lower is better; a coin flip scores 0.25. "Beats the coin" needs at least 20 origin dates and a 95% interval (bootstrapped over dates) entirely below the coin.
 
 | Group | Horizon | Scored | Dates | Went up | Brier base | Brier trend | Coin | Hit rate (trend) | Verdict |
 |---|---|---|---|---|---|---|---|---|---|
